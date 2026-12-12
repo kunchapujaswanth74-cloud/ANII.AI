@@ -4,7 +4,7 @@
   "short_name": "ANII AI",
   "description": "Speak or chat in 125+ languages with natural AI voices and custom themes",
   "start_url": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#071324",
   "theme_color": "#071324",
   "icons": [
@@ -14,5 +14,14 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "lang": "en",
+  "scope": "/",
+  "dir": "ltr",
+  "orientation": "portrait",
+  "prefer_related_applications": false,
+  "categories": [
+    "productivity",
+    "utilities"
   ]
 }
