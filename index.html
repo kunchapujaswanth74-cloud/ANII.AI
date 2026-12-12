@@ -229,7 +229,7 @@
       overflow: hidden;
     }
 
-    /* Quick Command Chips (WhatsApp, Google, YouTube, Orders) */
+    /* Quick Command Chips */
     .quick-commands {
       display: flex;
       gap: 6px;
@@ -590,7 +590,14 @@
     let wakeWordEnabled = false;
     let awaitingCommand = false;
     let selectedFile = null;
-    let sessions = JSON.parse(localStorage.getItem("anii_chat_sessions") || "[]");
+    let sessions = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem("anii_chat_sessions") || "[]");
+      if (Array.isArray(raw)) sessions = raw;
+    } catch (_) {
+      localStorage.removeItem("anii_chat_sessions");
+      sessions = [];
+    }
     let activeSessionId = null;
     let availableVoices = [];
 
@@ -602,7 +609,4 @@
       recognition.continuous = false;
       recognition.interimResults = false;
 
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add("listening");
-        micOrbBtn.classList.add("listeni
+      r
