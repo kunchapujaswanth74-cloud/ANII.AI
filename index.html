@@ -2,611 +2,498 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ANII AI — Global Multilingual Edition</title>
-  <meta name="theme-color" content="#071324" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" href="/icon_512.png" />
-  <link rel="apple-touch-icon" href="/icon_512.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ANII AI</title>
   <style>
     :root {
       --accent: #10B981;
-      --accent-r: 16;
-      --accent-g: 185;
-      --accent-b: 129;
-      --bg-primary: #071324;
-      --bg-card: #111d30;
-      --bg-input: #0e1a2b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-subtle: rgba(148, 163, 184, 0.2);
+      --bg: #071324;
+      --card: #111d30;
+      --input: #0e1a2b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.25);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       height: 100dvh;
-      max-height: 100dvh;
       width: 100%;
       overflow: hidden;
-      background-color: var(--bg-primary);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
     }
-
-    .app-layout {
-      display: flex;
-      height: 100dvh;
-      width: 100%;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 270px;
-      background: #0a172a;
-      border-right: 1px solid var(--border-subtle);
+    .wrap {
       display: flex;
       flex-direction: column;
-      padding: 14px;
-      gap: 12px;
-      flex-shrink: 0;
-      z-index: 40;
-      transition: transform 0.25s ease;
+      height: 100dvh;
+      width: 100%;
     }
-
-    .sidebar-header {
+    /* Top Header */
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .brand-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
-    .brand-row h2 { font-size: 1rem; font-weight: 700; }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      color: var(--accent);
-      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45);
-      border-radius: 999px;
-      padding: 2px 8px;
-      margin-top: 2px;
-    }
-
-    .close-sidebar-btn {
-      display: none;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.2rem;
-      cursor: pointer;
-      padding: 6px;
-    }
-
-    .new-chat-btn {
-      width: 100%;
-      padding: 10px;
-      border: none;
-      border-radius: 10px;
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .logo-sm { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+    .title { font-size: 0.95rem; font-weight: 700; }
+    .btn-sm {
       background: var(--accent);
       color: #042f2e;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    .history-scroll { flex: 1; overflow-y: auto; min-height: 0; }
-    .sidebar-divider { border: none; border-top: 1px solid var(--border-subtle); margin: 10px 0; }
-    .history-title { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
-    .history-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-
-    .chat-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .chat-item.active {
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
-      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45);
-    }
-
-    .chat-item-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-actions { display: flex; gap: 4px; }
-    .mini-action { background: transparent; border: none; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; padding: 2px 5px; }
-
-    .theme-section { border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 0.85rem; }
-    .theme-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-    .theme-controls input[type="color"] { width: 32px; height: 28px; border: none; background: transparent; cursor: pointer; }
-    .swatches { display: flex; gap: 6px; margin-top: 8px; }
-    .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-    .swatch.active { border-color: #ffffff; }
-
-    .sidebar-backdrop {
-      display: none;
-      pointer-events: none;
-    }
-
-    /* Main Area */
-    .main-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      min-width: 0;
-      overflow: hidden;
-      position: relative;
-      z-index: 10;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 8px 12px 4px;
-      padding: 9px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      flex-shrink: 0;
-    }
-
-    .menu-btn {
-      display: none;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      font-size: 1.1rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .header-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-    .header-title { font-size: 0.96rem; font-weight: 700; line-height: 1.25; }
-
-    /* Hero Voice Logo ("Hey ANII") */
-    .hero-compact {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 8px 16px 4px;
-      flex-shrink: 0;
-    }
-
-    .orb-ring {
-      padding: 4px;
-      border-radius: 50%;
-      border: 2px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
-      box-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
-      margin-bottom: 6px;
-      transition: all 0.25s ease;
-    }
-
-    .orb-ring.listening {
-      border-color: #ef4444;
-      box-shadow: 0 0 26px rgba(239, 68, 68, 0.75);
-      transform: scale(1.06);
-    }
-
-    .orb-btn {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
       border: none;
-      background: transparent;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
-      display: block;
     }
-
-    .orb-logo {
-      width: 100%;
-      height: 100%;
+    /* Voice Orb */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 12px 6px;
+      flex-shrink: 0;
+    }
+    .orb {
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .hero-subtitle {
-      font-size: 0.85rem;
-      line-height: 1.35;
-      color: var(--text-muted);
-      max-width: 340px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      border: 3px solid var(--accent);
+      background: var(--card);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
       overflow: hidden;
+      cursor: pointer;
+      padding: 0;
     }
-
-    /* Quick Command Chips */
-    .quick-commands {
+    .orb.listening {
+      border-color: #ef4444;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.8);
+    }
+    .orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .status {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 340px;
+    }
+    /* Quick Command Bar */
+    .chips {
       display: flex;
       gap: 6px;
-      padding: 6px 12px 2px;
+      padding: 6px 12px;
       overflow-x: auto;
       flex-shrink: 0;
-      scrollbar-width: none;
     }
-    .quick-commands::-webkit-scrollbar { display: none; }
-
-    .cmd-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      padding: 6px 11px;
+    .chip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      flex-shrink: 0;
     }
-    .cmd-chip:active {
-      border-color: var(--accent);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.16);
-    }
-
-    /* Chat Box */
-    .chat-box {
+    /* Chat Feed */
+    .chat {
       flex: 1;
       overflow-y: auto;
-      min-height: 0;
-      padding: 8px 14px;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-height: 0;
     }
-
-    .message {
+    .msg {
       max-width: 85%;
       padding: 10px 13px;
       border-radius: 12px;
       font-size: 0.92rem;
       line-height: 1.45;
-      word-wrap: break-word;
       white-space: pre-wrap;
+      word-break: break-word;
     }
-
-    .user-message { align-self: flex-end; background: #1d4ed8; color: #ffffff; }
-    .ai-message { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border-subtle); }
-    .chat-thumb { max-width: 180px; border-radius: 8px; margin-bottom: 6px; display: block; }
-    .chat-file-tag { font-size: 0.8rem; color: var(--accent); margin-bottom: 4px; }
-
-    /* Bottom Controls */
-    .bottom-controls {
-      flex-shrink: 0;
-      background: var(--bg-primary);
-      border-top: 1px solid var(--border-subtle);
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    .user { align-self: flex-end; background: #1d4ed8; color: #fff; }
+    .ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
+    /* Footer Controls */
+    .footer {
+      padding: 8px 12px 12px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      position: relative;
-      z-index: 20;
-    }
-
-    .attachment-preview {
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-
-    .attachment-preview button { background: transparent; border: none; color: #f87171; cursor: pointer; }
-    .control-row { display: flex; gap: 8px; }
-
-    .control-row select {
-      flex: 1;
-      min-width: 0;
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.85rem;
-    }
-
-    .action-icons-row { display: flex; align-items: center; gap: 8px; }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .icon-btn.listening { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); }
-
-    .wake-pill {
-      margin-left: auto;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .wake-pill.active {
-      color: var(--accent);
-      border-color: var(--accent);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.16);
-    }
-
-    .input-bar { display: flex; gap: 8px; width: 100%; }
-
-    .input-bar input {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .input-bar input:focus { border-color: var(--accent); }
-
-    .send-btn {
-      padding: 0 16px;
-      border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #042f2e;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
       flex-shrink: 0;
     }
-
-    @media (max-width: 768px) {
-      .menu-btn, .close-sidebar-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        transform: translateX(-100%);
-      }
-
-      .sidebar.open { transform: translateX(0); }
-
-      .sidebar.open + .sidebar-backdrop {
-        display: block;
-        pointer-events: auto;
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.55);
-        z-index: 30;
-      }
+    .row { display: flex; gap: 8px; align-items: center; }
+    select {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.84rem;
+    }
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .icon-btn.active { border-color: var(--accent); color: var(--accent); }
+    .input-box {
+      flex: 1;
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .send-btn {
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    #file-badge {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
     }
   </style>
 </head>
 <body>
-  <div class="app-layout">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="brand-row">
-          <img src="/icon_512.png" alt="ANII AI" class="brand-logo" />
-          <div>
-            <h2>ANII AI</h2>
-            <span class="badge">Auto (125+ Languages)</span>
-          </div>
-        </div>
-        <button type="button" class="close-sidebar-btn" id="close-sidebar-btn">✕</button>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="topbar-left">
+        <img src="/icon_512.png" class="logo-sm" alt="ANII" onerror="this.style.display='none'" />
+        <span class="title">ANII AI</span>
+      </div>
+      <button type="button" class="btn-sm" onclick="clearChat()">+ New Chat</button>
+    </div>
+
+    <div class="hero">
+      <button type="button" class="orb" id="orb-btn" onclick="toggleMic()">
+        <img src="/icon_512.png" alt="Hey ANII" onerror="this.style.display='none'" />
+      </button>
+      <div class="status" id="status">Tap logo or say "Hey ANII" — Ready</div>
+    </div>
+
+    <div class="chips">
+      <button type="button" class="chip" onclick="runText('Open WhatsApp')">💬 WhatsApp</button>
+      <button type="button" class="chip" onclick="runText('Open Google')">🔍 Google</button>
+      <button type="button" class="chip" onclick="runText('Open YouTube')">▶️ YouTube</button>
+      <button type="button" class="chip" onclick="runText('Order food')">🍔 Food Order</button>
+      <button type="button" class="chip" onclick="runText('Order shopping')">🛒 Order</button>
+      <button type="button" class="chip" onclick="runText('Open files')">📂 Files</button>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="msg ai">Hello! Say "Hey ANII" or type any question, message, call, or order command below.</div>
+    </div>
+
+    <div class="footer">
+      <div id="file-badge">
+        <span id="file-label"></span>
+        <button type="button" class="icon-btn" onclick="clearFile()">✕</button>
       </div>
 
-      <button type="button" class="new-chat-btn" id="new-chat-btn">+ New Chat</button>
-
-      <div class="history-scroll">
-        <div id="pinned-section" style="display: none;">
-          <div class="history-title">📌 Pinned Chats</div>
-          <ul class="history-list" id="pinned-list"></ul>
-        </div>
-        <hr id="pinned-divider" class="sidebar-divider" style="display: none;" />
-
-        <div class="history-title">● Chat History</div>
-        <ul class="history-list" id="history-list"></ul>
+      <div class="row">
+        <select id="lang">
+          <option value="auto">🌐 Auto Language</option>
+          <option value="te-IN">Telugu (తెలుగు)</option>
+          <option value="en-IN">English</option>
+          <option value="hi-IN">Hindi (हिन्दी)</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+        </select>
+        <button type="button" class="icon-btn" id="mute-btn" onclick="toggleMute()">🔊</button>
+        <button type="button" class="icon-btn" id="wake-btn" onclick="toggleWake()">🎤 Hey ANII: OFF</button>
+        <button type="button" class="icon-btn" onclick="document.getElementById('file-in').click()">📎</button>
+        <input type="file" id="file-in" hidden onchange="pickFile(event)" />
       </div>
 
-      <div class="theme-section">
-        <label for="theme-color">🎨 Theme</label>
-        <div class="theme-controls">
-          <input type="color" id="theme-color" value="#10B981" />
-          <span id="hex-code-text">#10B981</span>
-        </div>
-        <div class="swatches">
-          <button type="button" class="swatch" data-color="#10B981" style="background:#10B981"></button>
-          <button type="button" class="swatch" data-color="#38BDF8" style="background:#38BDF8"></button>
-          <button type="button" class="swatch" data-color="#A855F7" style="background:#A855F7"></button>
-          <button type="button" class="swatch" data-color="#F43F5E" style="background:#F43F5E"></button>
-          <button type="button" class="swatch" data-color="#F59E0B" style="background:#F59E0B"></button>
-        </div>
+      <div class="row">
+        <input
+          type="text"
+          id="msg-input"
+          class="input-box"
+          placeholder="Type message or command..."
+          onkeydown="if(event.key==='Enter'){event.preventDefault();sendNow();}"
+        />
+        <button type="button" class="send-btn" onclick="sendNow()">Send ▶</button>
       </div>
-    </aside>
-
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-    <!-- Main Area -->
-    <main class="main-area">
-      <header class="top-bar">
-        <button type="button" class="menu-btn" id="menu-btn">☰</button>
-        <img src="/icon_512.png" alt="ANII AI" class="header-logo" />
-        <h1 class="header-title">ANII AI — Global Multilingual Edition</h1>
-      </header>
-
-      <!-- Hey ANII Voice Logo Orb -->
-      <section class="hero-compact">
-        <div class="orb-ring" id="orb-ring">
-          <button type="button" class="orb-btn" id="mic-orb-btn" aria-label="Hey ANII Voice Logo">
-            <img src="/icon_512.png" alt="Hey ANII Voice Logo" class="orb-logo" />
-          </button>
-        </div>
-        <p class="hero-subtitle" id="status-text">
-          Tap the logo or say "Hey ANII" — speak in any of 125+ world languages!
-        </p>
-      </section>
-
-      <!-- Quick Action Chips: WhatsApp, Google, YouTube, Orders -->
-      <div class="quick-commands">
-        <button type="button" class="cmd-chip" data-cmd="Open WhatsApp">💬 WhatsApp</button>
-        <button type="button" class="cmd-chip" data-cmd="Open Google">🔍 Google</button>
-        <button type="button" class="cmd-chip" data-cmd="Open YouTube">▶️ YouTube</button>
-        <button type="button" class="cmd-chip" data-cmd="Order food">🍔 Order Food</button>
-        <button type="button" class="cmd-chip" data-cmd="Order shopping">🛒 Orders</button>
-        <button type="button" class="cmd-chip" data-cmd="Open files">📂 Files</button>
-      </div>
-
-      <!-- Chat Messages Box -->
-      <section class="chat-box" id="chat-box"></section>
-
-      <!-- Bottom Controls -->
-      <footer class="bottom-controls">
-        <div id="attachment-preview" class="attachment-preview" style="display: none;">
-          <span id="attachment-name"></span>
-          <button type="button" id="remove-attachment-btn">✕</button>
-        </div>
-
-        <div class="control-row">
-          <select id="language-select" aria-label="Select Language">
-            <option value="auto">🌐 Auto (125+)</option>
-            <option value="te-IN">Telugu (తెలుగు)</option>
-            <option value="en-IN">English</option>
-            <option value="hi-IN">Hindi (हिन्दी)</option>
-            <option value="ta-IN">Tamil (தமிழ்)</option>
-            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
-            <option value="ml-IN">Malayalam (മലയാളം)</option>
-            <option value="ar-SA">Arabic</option>
-            <option value="es-ES">Spanish</option>
-            <option value="fr-FR">French</option>
-            <option value="ja-JP">Japanese</option>
-            <option value="ko-KR">Korean</option>
-            <option value="de-DE">German</option>
-          </select>
-
-          <select id="speaker-select" aria-label="Select Voice">
-            <option value="priya">👩 Priya</option>
-            <option value="ananya">👩 Ananya</option>
-            <option value="nova">👩 Nova</option>
-            <option value="arjun">👨 Arjun</option>
-            <option value="vikram">👨 Vikram</option>
-          </select>
-        </div>
-
-        <div class="action-icons-row">
-          <button type="button" class="icon-btn" id="private-btn" title="Mute / Unmute Voice">🔊</button>
-          <button type="button" class="icon-btn" id="mic-btn" title="Voice Input">🎙️</button>
-          <button type="button" class="icon-btn" id="upload-btn" title="Attach File">📎</button>
-          <button type="button" class="wake-pill" id="wake-btn">🎤 Hey ANII: OFF</button>
-          <input type="file" id="file-input" hidden />
-        </div>
-
-        <div class="input-bar">
-          <input
-            type="text"
-            id="user-input"
-            placeholder="Ask ANII or say WhatsApp, Google, YouTube, Order..."
-            autocomplete="off"
-          />
-          <button type="button" class="send-btn" id="send-btn">Send ▶</button>
-        </div>
-      </footer>
-    </main>
+    </div>
   </div>
 
-  <!-- Chat, Voice ("Hey ANII"), & App Commands Script -->
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((r) => r.unregister());
-      });
+      navigator.serviceWorker.getRegistrations().then((r) => r.forEach((sw) => sw.unregister()));
     }
 
-    const sidebar = document.getElementById("sidebar");
-    const menuBtn = document.getElementById("menu-btn");
-    const closeSidebarBtn = document.getElementById("close-sidebar-btn");
-    const sidebarBackdrop = document.getElementById("sidebar-backdrop");
-    const chatBox = document.getElementById("chat-box");
-    const userInput = document.getElementById("user-input");
-    const sendBtn = document.getElementById("send-btn");
-    const micBtn = document.getElementById("mic-btn");
-    const micOrbBtn = document.getElementById("mic-orb-btn");
-    const orbRing = document.getElementById("orb-ring");
-    const wakeBtn = document.getElementById("wake-btn");
-    const statusText = document.getElementById("status-text");
-    const langSelect = document.getElementById("language-select");
-    const speakerSelect = document.getElementById("speaker-select");
-    const privateBtn = document.getElementById("private-btn");
-    const uploadBtn = document.getElementById("upload-btn");
-    const fileInput = document.getElementById("file-input");
-    const attachmentPreview = document.getElementById("attachment-preview");
-    const attachmentName = document.getElementById("attachment-name");
-    const removeAttachmentBtn = document.getElementById("remove-attachment-btn");
-    const newChatBtn = document.getElementById("new-chat-btn");
-    const pinnedList = document.getElementById("pinned-list");
-    const historyList = document.getElementById("history-list");
-    const themeColorInput = document.getElementById("theme-color");
-    const hexCodeText = document.getElementById("hex-code-text");
-    const swatches = document.querySelectorAll(".swatch");
-    const cmdChips = document.querySelectorAll(".cmd-chip");
-
-    menuBtn.addEventListener("click", () => sidebar.classList.add("open"));
-    closeSidebarBtn.addEventListener("click", () => sidebar.classList.remove("open"));
-    sidebarBackdrop.addEventListener("click", () => sidebar.classList.remove("open"));
-
+    let isMuted = false;
     let isListening = false;
-    let isPrivateSilent = false;
-    let wakeWordEnabled = false;
-    let awaitingCommand = false;
-    let selectedFile = null;
-    let sessions = [];
-    try {
-      const raw = JSON.parse(localStorage.getItem("anii_chat_sessions") || "[]");
-      if (Array.isArray(raw)) sessions = raw;
-    } catch (_) {
-      localStorage.removeItem("anii_chat_sessions");
-      sessions = [];
+    let wakeOn = false;
+    let waitingCmd = false;
+    let attachedFile = null;
+
+    const chatEl = document.getElementById("chat");
+    const inputEl = document.getElementById("msg-input");
+    const statusEl = document.getElementById("status");
+    const orbEl = document.getElementById("orb-btn");
+    const wakeEl = document.getElementById("wake-btn");
+    const muteEl = document.getElementById("mute-btn");
+    const langEl = document.getElementById("lang");
+
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "user" ? "user" : "ai");
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
-    let activeSessionId = null;
-    let availableVoices = [];
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
+    function clearChat() {
+      chatEl.innerHTML = '<div class="msg ai">New chat started. How can ANII help you?</div>';
+    }
 
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
+    function speak(text) {
+      if (isMuted || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
+        u.lang = /[\u0C00-\u0C7F]/.test(text) ? "te-IN" : "en-IN";
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
 
-      r
+    function toggleMute() {
+      isMuted = !isMuted;
+      muteEl.textContent = isMuted ? "🔇" : "🔊";
+      if (isMuted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function pickFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedFile = {
+          name: f.name,
+          mimeType: f.type || "application/octet-stream",
+          base64: reader.result.split(",")[1]
+        };
+        document.getElementById("file-label").textContent = "📎 " + f.name;
+        document.getElementById("file-badge").style.display = "flex";
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function clearFile() {
+      attachedFile = null;
+      document.getElementById("file-in").value = "";
+      document.getElementById("file-badge").style.display = "none";
+    }
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    if (SR) {
+      rec = new SR();
+      rec.continuous = false;
+      rec.interimResults = false;
+
+      rec.onstart = () => {
+        isListening = true;
+        orbEl.classList.add("listening");
+        statusEl.textContent = waitingCmd ? "What do you want to do now?" : "Listening...";
+      };
+
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript.trim();
+        if (!spoken) return;
+        if (/^(?:hey|hi|ok)\s+(?:anii|annie|ani)\b[,.!?]*$/i.test(spoken)) {
+          waitingCmd = true;
+          statusEl.textContent = "What do you want to do now?";
+          speak("What do you want to do now?");
+          setTimeout(() => {
+            if (rec && !isListening) {
+              try { rec.start(); } catch (_) {}
+            }
+          }, 1400);
+          return;
+        }
+        waitingCmd = false;
+        runText(spoken);
+      };
+
+      rec.onerror = (e) => {
+        if (e.error !== "no-speech") statusEl.textContent = "Mic: " + e.error;
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        orbEl.classList.remove("listening");
+        if (wakeOn && !waitingCmd) {
+          setTimeout(() => {
+            if (wakeOn && !isListening) {
+              try { rec.start(); } catch (_) {}
+            }
+          }, 400);
+        } else if (!waitingCmd) {
+          statusEl.textContent = 'Tap logo or say "Hey ANII" — Ready';
+        }
+      };
+    }
+
+    function toggleMic() {
+      if (!rec) {
+        statusEl.textContent = "Voice mic not supported in this browser.";
+        return;
+      }
+      if (isListening) {
+        wakeOn = false;
+        waitingCmd = false;
+        wakeEl.textContent = "🎤 Hey ANII: OFF";
+        wakeEl.classList.remove("active");
+        rec.stop();
+      } else {
+        rec.lang = langEl.value === "auto" ? "en-IN" : langEl.value;
+        try { rec.start(); } catch (_) {}
+      }
+    }
+
+    function toggleWake() {
+      if (!rec) {
+        statusEl.textContent = "Voice mic not supported in this browser.";
+        return;
+      }
+      wakeOn = !wakeOn;
+      wakeEl.textContent = wakeOn ? "🎤 Hey ANII: ON" : "🎤 Hey ANII: OFF";
+      wakeEl.classList.toggle("active", wakeOn);
+      if (wakeOn && !isListening) {
+        rec.lang = langEl.value === "auto" ? "en-IN" : langEl.value;
+        try { rec.start(); } catch (_) {}
+      } else if (!wakeOn && isListening) {
+        rec.stop();
+      }
+    }
+
+    function handleCommand(raw) {
+      const cleaned = raw.replace(/^(?:hey|hi|ok)\s+(?:anii|annie|ani)[,\s]*/i, "").trim();
+      const cmd = cleaned.toLowerCase();
+
+      if (/^call\b/i.test(cmd) || cmd.includes("open phone")) {
+        const digits = cleaned.replace(/[^0-9+]/g, "");
+        const msg = digits ? "Calling " + digits + "..." : "Opening phone dialer...";
+        addMsg("ai", msg);
+        speak(msg);
+        window.location.href = digits ? "tel:" + digits : "tel:";
+        return true;
+      }
+      if (cmd.includes("whatsapp") || /^send\s+(?:message|msg)\b/i.test(cmd)) {
+        const text = cleaned.replace(/^(?:open\s+whatsapp|send\s+(?:whatsapp\s+)?(?:message|msg)\s*)/i, "").trim();
+        addMsg("ai", "Opening WhatsApp...");
+        speak("Opening WhatsApp");
+        window.open(text ? "https://wa.me/?text=" + encodeURIComponent(text) : "https://wa.me/", "_blank");
+        return true;
+      }
+      if (cmd.includes("google")) {
+        const q = cleaned.replace(/open\s+google/gi, "").replace(/search|on\s+google/gi, "").trim();
+        addMsg("ai", q ? "Searching Google for " + q : "Opening Google...");
+        speak(q ? "Searching Google for " + q : "Opening Google");
+        window.open(q ? "https://www.google.com/search?q=" + encodeURIComponent(q) : "https://www.google.com", "_blank");
+        return true;
+      }
+      if (cmd.includes("youtube")) {
+        const q = cleaned.replace(/open\s+youtube/gi, "").replace(/search|play|on\s+youtube/gi, "").trim();
+        addMsg("ai", q ? "Opening YouTube for " + q : "Opening YouTube...");
+        speak(q ? "Opening YouTube for " + q : "Opening YouTube");
+        window.open(q ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(q) : "https://www.youtube.com", "_blank");
+        return true;
+      }
+      if (/^order\s+(?:food|biryani|pizza|burger|meal)\b/i.test(cmd) || cmd.includes("swiggy") || cmd.includes("zomato")) {
+        const item = cleaned.replace(/^order\s+(?:food\s+)?/i, "").trim() || "food";
+        const msg = "Opening " + item + " order page. Please complete your payment.";
+        addMsg("ai", msg);
+        speak(msg);
+        window.open("https://www.swiggy.com/search?query=" + encodeURIComponent(item), "_blank");
+        return true;
+      }
+      if (/^(?:order|buy)\b/i.test(cmd)) {
+        const item = cleaned.replace(/^(?:order|buy)\s+/i, "").trim();
+        const msg = "Opening " + item + " order page. Please complete your payment.";
+        addMsg("ai", msg);
+        speak(msg);
+        window.open(item.toLowerCase() === "shopping" ? "https://www.amazon.in" : "https://www.amazon.in/s?k=" + encodeURIComponent(item), "_blank");
+        return true;
+      }
+      if (cmd.includes("open file")) {
+        addMsg("ai", "Opening files...");
+        speak("Opening files");
+        document.getElementById("file-in").click();
+        return true;
+      }
+      return false;
+    }
+
+    function runText(text) {
+      inputEl.value = text;
+      sendNow();
+    }
+
+    async function sendNow() {
+      const text = inputEl.value.trim();
+      const file = attachedFile;
+      if (!text && !file) return;
+
+      inputEl.value = "";
+      clearFile();
+      addMsg("user", text || "📎 " + file.name);
+
+      if (text && handleCommand(text)) return;
+
+      statusEl.textContent = "ANII is thinking...";
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            language: langEl.value,
+            file: file
+          })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || "No reply from server.";
+        addMsg("ai", reply);
+        speak(reply);
+      } catch (err) {
+        addMsg("ai", "Network error: " + err.message);
+      } finally {
+        statusEl.textContent = 'Tap logo or say "Hey ANII" — Ready';
+      }
+    }
+  </script>
+</body>
+</html>
