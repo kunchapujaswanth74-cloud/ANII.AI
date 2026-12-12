@@ -33,16 +33,8 @@ let sessions = JSON.parse(localStorage.getItem("anii_chat_sessions") || "[]");
 let activeSessionId = null;
 let availableVoices = [];
 
-const WELCOME_HTML = `
-  <div class="message ai-message">
-    <p class="welcome-heading"><strong>నమస్కారం! I am ANII AI — Global Multilingual Edition.</strong></p>
-    <ul class="welcome-list">
-      <li><strong>5+ Speaker Voices:</strong> Switch between Female (Ananya, Priya, Nova), Male (Arjun, Vikram), or any voice installed on your device!</li>
-      <li><strong>125+ World Languages:</strong> Speak or type in Telugu, English, Hindi, Tamil, Kannada, Malayalam, Arabic, Spanish, French, Japanese, Korean, German, or any world language.</li>
-      <li><strong>Custom World Theme:</strong> Tap 🎨 <strong>Theme</strong> on the bottom-left to pick any of the 16.7 million colors in the world!</li>
-    </ul>
-  </div>
-`;
+// Namaskaram welcome card disabled so the bottom input bar stays visible on mobile
+const WELCOME_HTML = "";
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
@@ -238,6 +230,7 @@ function renderSidebar() {
       activeSessionId = session.id;
       renderSidebar();
       renderActiveChat();
+      document.getElementById("sidebar")?.classList.remove("open");
     };
 
     const actions = document.createElement("div");
@@ -453,7 +446,7 @@ userInput.addEventListener("keydown", (e) => {
 
 window.addEventListener("DOMContentLoaded", () => {
   loadVoices();
-  const savedColor = localStorage.getItem("anii_custom_theme") || "#eac4b5";
+  const savedColor = localStorage.getItem("anii_custom_theme") || "#10B981";
   applyThemeColor(savedColor, false);
 
   const savedLang = localStorage.getItem("anii_selected_lang") || "auto";
