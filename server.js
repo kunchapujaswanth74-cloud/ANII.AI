@@ -10,25 +10,12 @@ app.use(cors());
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
-// Prevent mobile Chrome from caching stale HTML/JS
+// Prevent stale browser caching
 app.use((req, res, next) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Expires", "0");
   next();
-});
-
-// Kill any previously registered Service Worker from older builds
-app.get("/sw.js", (req, res) => {
-  res.type("application/javascript").send(`
-    self.addEventListener('install', () => self.skipWaiting());
-    self.addEventListener('activate', (e) => {
-      e.waitUntil(
-        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-          .then(() => self.registration.unregister())
-      );
-    });
-  `);
 });
 
 const publicDir = path.join(__dirname, "public");
@@ -41,11 +28,11 @@ app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
     hasApiKey: Boolean(apiKey),
-    models: ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]
+    timestamp: new Date().toISOString()
   });
 });
 
-async function askGemini(modelName, parts) {
+async function callGemini(modelName, parts) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
   const response = await fetch(url, {
     method: "POST",
@@ -54,7 +41,7 @@ async function askGemini(modelName, parts) {
       systemInstruction: {
         parts: [
           {
-            text: "You are ANII AI, a helpful multilingual personal assistant. Reply concisely in the exact language used or requested by the user."
+            text: "You are ANII AI, a helpful multilingual personal assistant. Reply concisely and clearly in the exact language used or requested by the user."
           }
         ]
       },
@@ -77,7 +64,7 @@ app.post("/api/chat", async (req, res) => {
 
     const { message, language, file } = req.body || {};
     if (!message && !file) {
-      return res.status(400).json({ error: "Please type a message or attach a file." });
+      return res.status(400).json({ error: "Please enter a message or attach a file." });
     }
 
     const parts = [];
@@ -87,36 +74,36 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const prompt = message
+    const promptText = message
       ? language && !language.startsWith("auto")
         ? `Reply in ${language}: ${message}`
         : message
-      : "Summarize or answer about this attached file.";
+      : "Summarize or explain this attached file.";
 
-    parts.push({ text: prompt });
+    parts.push({ text: promptText });
 
-    const candidateModels = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"];
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-3.5-flash-lite"];
     let reply = "";
-    let lastError = null;
+    let lastErr = null;
 
-    for (const modelName of candidateModels) {
+    for (const model of models) {
       try {
-        reply = await askGemini(modelName, parts);
+        reply = await callGemini(model, parts);
         if (reply) break;
       } catch (err) {
-        lastError = err;
-        console.warn(`Model ${modelName} failed:`, err.message);
+        lastErr = err;
+        console.warn(`Model ${model} failed:`, err.message);
       }
     }
 
-    if (!reply && lastError) {
-      throw lastError;
+    if (!reply && lastErr) {
+      throw lastErr;
     }
 
-    return res.json({ reply: reply || "No reply generated." });
+    return res.json({ reply: reply || "No response generated." });
   } catch (err) {
-    console.error("Chat error:", err);
-    return res.status(500).json({ error: err.message || "Server error" });
+    console.error("ANII /api/chat error:", err);
+    return res.status(500).json({ error: err.message || "Server error contacting Gemini." });
   }
 });
 
@@ -127,5 +114,5 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`ANII AI running on port ${PORT}`);
+  console.log(`ANII AI server running on port ${PORT}`);
 });
