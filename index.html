@@ -5,75 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ANII AI — Global Multilingual Edition</title>
   <meta name="theme-color" content="#071324" />
-  <meta name="description" content="Speak or chat in 125+ languages with natural AI voices and custom themes" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icon_512.png" />
-  <link rel="shortcut icon" type="image/png" href="/icon_512.png" />
   <link rel="apple-touch-icon" href="/icon_512.png" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <div class="app-layout">
-    <!-- Slide-out Sidebar (Chat History + Theme Picker) -->
+    <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="brand-row">
-          <img src="/icon_512.png" alt="ANII AI Logo" class="brand-logo" />
+          <img src="/icon_512.png" alt="ANII AI" class="brand-logo" />
           <div>
             <h2>ANII AI</h2>
             <span class="badge">Auto (125+ Languages)</span>
           </div>
         </div>
-        <button class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Close Menu">✕</button>
+        <button type="button" class="close-sidebar-btn" onclick="document.getElementById('sidebar').classList.remove('open')">✕</button>
       </div>
 
-      <button class="new-chat-btn" id="newChatBtn">+ New Chat</button>
+      <button type="button" class="new-chat-btn" id="new-chat-btn">+ New Chat</button>
 
-      <div class="history-section">
+      <div class="history-scroll">
+        <div id="pinned-section" style="display: none;">
+          <div class="history-title">📌 Pinned Chats</div>
+          <ul class="history-list" id="pinned-list"></ul>
+        </div>
+        <hr id="pinned-divider" class="sidebar-divider" style="display: none;" />
+
         <div class="history-title">● Chat History</div>
-        <ul class="history-list" id="chatHistoryList"></ul>
+        <ul class="history-list" id="history-list"></ul>
       </div>
 
       <div class="theme-section">
-        <label for="themeColorPicker">🎨 Theme</label>
+        <label for="theme-color">🎨 Theme</label>
         <div class="theme-controls">
-          <input type="color" id="themeColorPicker" value="#071324" />
-          <span id="themeHexLabel">#071324</span>
+          <input type="color" id="theme-color" value="#10B981" />
+          <span id="hex-code-text">#10B981</span>
+        </div>
+        <div class="swatches">
+          <button type="button" class="swatch" data-color="#10B981" style="background:#10B981"></button>
+          <button type="button" class="swatch" data-color="#38BDF8" style="background:#38BDF8"></button>
+          <button type="button" class="swatch" data-color="#A855F7" style="background:#A855F7"></button>
+          <button type="button" class="swatch" data-color="#F43F5E" style="background:#F43F5E"></button>
+          <button type="button" class="swatch" data-color="#F59E0B" style="background:#F59E0B"></button>
         </div>
       </div>
     </aside>
 
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="sidebar-backdrop" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
 
-    <!-- Main Screen -->
+    <!-- Main Content -->
     <main class="main-area">
-      <!-- Top Header -->
       <header class="top-bar">
-        <button class="menu-btn" id="menuBtn" aria-label="Open Menu">☰</button>
-        <img src="/icon_512.png" alt="ANII AI Logo" class="header-logo" />
+        <button type="button" class="menu-btn" onclick="document.getElementById('sidebar').classList.add('open')">☰</button>
+        <img src="/icon_512.png" alt="ANII AI" class="header-logo" />
         <h1 class="header-title">ANII AI — Global Multilingual Edition</h1>
       </header>
 
-      <!-- Compact Hero (Orb + 2 Lines Only; Namaskaram Card Removed) -->
-      <section class="hero-compact" id="heroSection">
-        <button class="orb-btn" id="voiceOrb" aria-label="Tap to Speak">
-          <img src="/icon_512.png" alt="ANII AI" class="orb-logo" />
-        </button>
-        <p class="hero-subtitle">
+      <!-- Compact Hero -->
+      <section class="hero-compact">
+        <div class="orb-ring" id="orb-ring">
+          <button type="button" class="orb-btn" id="mic-orb-btn" aria-label="Tap to Speak">
+            <img src="/icon_512.png" alt="ANII AI" class="orb-logo" />
+          </button>
+        </div>
+        <p class="hero-subtitle" id="status-text">
           Tap the orb or speak in any of 125+ world languages — ANII auto-detects &amp; replies!
         </p>
       </section>
 
-      <!-- Scrollable Chat Messages Area -->
-      <section class="chat-messages" id="chatMessages"></section>
+      <!-- Chat Messages Box -->
+      <section class="chat-box" id="chat-box"></section>
 
-      <!-- Fixed Bottom Controls & Search / Input Bar -->
+      <!-- Bottom Bar -->
       <footer class="bottom-controls">
+        <div id="attachment-preview" class="attachment-preview" style="display: none;">
+          <span id="attachment-name"></span>
+          <button type="button" id="remove-attachment-btn">✕</button>
+        </div>
+
         <div class="control-row">
-          <select id="languageSelect" aria-label="Select Language">
+          <select id="language-select" aria-label="Select Language">
             <option value="auto">🌐 Auto (125+)</option>
             <option value="te-IN">Telugu (తెలుగు)</option>
-            <option value="en-US">English</option>
+            <option value="en-IN">English</option>
             <option value="hi-IN">Hindi (हिन्दी)</option>
             <option value="ta-IN">Tamil (தமிழ்)</option>
             <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
@@ -86,7 +103,7 @@
             <option value="de-DE">German</option>
           </select>
 
-          <select id="voiceSelect" aria-label="Select Voice">
+          <select id="speaker-select" aria-label="Select Voice">
             <option value="priya">👩 Priya</option>
             <option value="ananya">👩 Ananya</option>
             <option value="nova">👩 Nova</option>
@@ -96,33 +113,25 @@
         </div>
 
         <div class="action-icons-row">
-          <button type="button" class="icon-btn" id="speakerToggleBtn" title="Toggle Voice Output">🔊</button>
-          <button type="button" class="icon-btn" id="micBtn" title="Voice Input">🎙️</button>
-          <label class="icon-btn" for="fileInput" title="Attach File or Image">📎</label>
-          <input type="file" id="fileInput" hidden />
+          <button type="button" class="icon-btn" id="private-btn" title="Mute / Unmute Voice">🔊</button>
+          <button type="button" class="icon-btn" id="mic-btn" title="Voice Input">🎙️</button>
+          <button type="button" class="icon-btn" id="upload-btn" title="Attach File">📎</button>
+          <input type="file" id="file-input" hidden />
         </div>
 
-        <form class="input-bar" id="chatForm">
+        <form class="input-bar" id="chat-form">
           <input
             type="text"
-            id="userInput"
+            id="user-input"
             placeholder="Ask ANII anything in Telugu, English..."
             autocomplete="off"
-            required
           />
-          <button type="submit" class="send-btn" id="sendBtn">Send ▶</button>
+          <button type="submit" class="send-btn" id="send-btn">Send ▶</button>
         </form>
       </footer>
     </main>
   </div>
 
-  <script src="/app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
+  <script src="/app.js?v=2026"></script>
 </body>
 </html>
