@@ -27,22 +27,13 @@ const hexCodeText = document.getElementById("hex-code-text");
 const swatches = document.querySelectorAll(".swatch");
 
 let isListening = false;
-let isPrivateSilent = false; // Speaker voice ON by default
+let isPrivateSilent = false;
 let selectedFile = null;
 let sessions = JSON.parse(localStorage.getItem("anii_chat_sessions") || "[]");
 let activeSessionId = null;
 let availableVoices = [];
 
-const WELCOME_HTML = `
-  <div class="message ai-message">
-    <p class="welcome-heading"><strong>నమస్కారం! I am ANII AI — Global Multilingual Edition.</strong></p>
-    <ul class="welcome-list">
-      <li><strong>5+ Speaker Voices:</strong> Switch between Female (Ananya, Priya, Nova), Male (Arjun, Vikram), or any voice installed on your device!</li>
-      <li><strong>125+ World Languages:</strong> Speak or type in Telugu, English, Hindi, Tamil, Kannada, Malayalam, Arabic, Spanish, French, Japanese, Korean, German, or any world language.</li>
-      <li><strong>Custom World Theme:</strong> Tap 🎨 <strong>Theme</strong> on the bottom-left to pick any of the 16.7 million colors in the world!</li>
-    </ul>
-  </div>
-`;
+const WELCOME_HTML = "";
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
@@ -54,33 +45,35 @@ if (SpeechRecognition) {
 
   recognition.onstart = () => {
     isListening = true;
-    micBtn.classList.add("listening");
-    micOrbBtn.classList.add("listening");
-    orbRing.classList.add("listening");
-    statusText.textContent = "Listening... Speak in any of 125+ world languages!";
+    micBtn?.classList.add("listening");
+    micOrbBtn?.classList.add("listening");
+    orbRing?.classList.add("listening");
+    if (statusText) statusText.textContent = "Listening... Speak in any of 125+ world languages!";
   };
 
   recognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript.trim();
-    if (transcript) {
+    if (transcript && userInput) {
       userInput.value = transcript;
       sendMessage(transcript);
     }
   };
 
   recognition.onerror = (event) => {
-    if (event.error !== "no-speech") {
+    if (event.error !== "no-speech" && statusText) {
       statusText.textContent = "Mic error: " + event.error;
     }
   };
 
   recognition.onend = () => {
     isListening = false;
-    micBtn.classList.remove("listening");
-    micOrbBtn.classList.remove("listening");
-    orbRing.classList.remove("listening");
-    statusText.textContent =
-      "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
+    micBtn?.classList.remove("listening");
+    micOrbBtn?.classList.remove("listening");
+    orbRing?.classList.remove("listening");
+    if (statusText) {
+      statusText.textContent =
+        "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
+    }
   };
 }
 
@@ -95,7 +88,7 @@ if ("speechSynthesis" in window) {
 }
 
 function detectSpeechLocale(text) {
-  if (langSelect.value !== "auto") return langSelect.value;
+  if (langSelect && langSelect.value !== "auto") return langSelect.value;
   if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
   if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
   if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
@@ -133,7 +126,7 @@ function speakText(text) {
   const clean = text.replace(/[*#_`]/g, "");
   const utterance = new SpeechSynthesisUtterance(clean);
   const locale = detectSpeechLocale(clean);
-  const speaker = speakerSelect.value || "priya";
+  const speaker = speakerSelect?.value || "priya";
 
   utterance.lang = locale;
   utterance.voice = pickVoiceForSpeaker(locale, speaker);
@@ -163,20 +156,20 @@ function speakText(text) {
 
 function clearAttachment() {
   selectedFile = null;
-  fileInput.value = "";
-  attachmentPreview.style.display = "none";
-  attachmentName.textContent = "";
+  if (fileInput) fileInput.value = "";
+  if (attachmentPreview) attachmentPreview.style.display = "none";
+  if (attachmentName) attachmentName.textContent = "";
 }
 
-uploadBtn.addEventListener("click", () => fileInput.click());
-removeAttachmentBtn.addEventListener("click", clearAttachment);
+uploadBtn?.addEventListener("click", () => fileInput?.click());
+removeAttachmentBtn?.addEventListener("click", clearAttachment);
 
-fileInput.addEventListener("change", (e) => {
+fileInput?.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
 
   if (file.size > 15 * 1024 * 1024) {
-    statusText.textContent = "Please choose a file smaller than 15 MB.";
+    if (statusText) statusText.textContent = "Please choose a file smaller than 15 MB.";
     fileInput.value = "";
     return;
   }
@@ -191,8 +184,10 @@ fileInput.addEventListener("change", (e) => {
       base64,
       dataUrl
     };
-    attachmentName.textContent = `${file.type.startsWith("image/") ? "🖼️" : "📄"} ${file.name}`;
-    attachmentPreview.style.display = "flex";
+    if (attachmentName) {
+      attachmentName.textContent = `${file.type.startsWith("image/") ? "🖼️" : "📄"} ${file.name}`;
+    }
+    if (attachmentPreview) attachmentPreview.style.display = "flex";
   };
   reader.readAsDataURL(file);
 });
@@ -218,14 +213,17 @@ function createNewSession() {
 }
 
 function renderSidebar() {
+  if (!pinnedList || !historyList) return;
   pinnedList.innerHTML = "";
   historyList.innerHTML = "";
 
   const pinned = sessions.filter((s) => s.pinned);
   const unpinned = sessions.filter((s) => !s.pinned);
 
-  document.getElementById("pinned-section").style.display = pinned.length ? "block" : "none";
-  document.getElementById("pinned-divider").style.display = pinned.length ? "block" : "none";
+  const pinnedSec = document.getElementById("pinned-section");
+  const pinnedDiv = document.getElementById("pinned-divider");
+  if (pinnedSec) pinnedSec.style.display = pinned.length ? "block" : "none";
+  if (pinnedDiv) pinnedDiv.style.display = pinned.length ? "block" : "none";
 
   const buildItem = (session) => {
     const li = document.createElement("li");
@@ -238,6 +236,7 @@ function renderSidebar() {
       activeSessionId = session.id;
       renderSidebar();
       renderActiveChat();
+      document.getElementById("sidebar")?.classList.remove("open");
     };
 
     const actions = document.createElement("div");
@@ -280,6 +279,7 @@ function renderSidebar() {
 }
 
 function renderActiveChat() {
+  if (!chatBox) return;
   const session = getActiveSession();
   chatBox.innerHTML = WELCOME_HTML;
   if (!session) return;
@@ -290,6 +290,7 @@ function renderActiveChat() {
 }
 
 function appendBubble(role, text, saveToSession = true, attachment = null) {
+  if (!chatBox) return;
   const div = document.createElement("div");
   div.className = `message ${role === "user" ? "user-message" : "ai-message"}`;
 
@@ -337,136 +338,51 @@ function appendBubble(role, text, saveToSession = true, attachment = null) {
   }
 }
 
+function handleAppAction(rawText) {
+  const text = rawText.trim();
+  const lower = text.toLowerCase();
+
+  if (lower.includes("whatsapp")) {
+    const msgMatch = text.match(/(?:send|message|say|tell)\s+(.+?)(?:\s+on\s+whatsapp|$)/i);
+    const prefill = msgMatch ? encodeURIComponent(msgMatch[1].trim()) : "";
+    const url = prefill ? `https://wa.me/?text=${prefill}` : "https://wa.me/";
+    appendBubble("ai", "Opening WhatsApp...", true);
+    speakText("Opening WhatsApp");
+    window.open(url, "_blank");
+    return true;
+  }
+
+  if (lower.includes("youtube")) {
+    const query = text
+      .replace(/open\s+youtube/gi, "")
+      .replace(/(?:search|play|watch|on\s+youtube|in\s+youtube)/gi, "")
+      .trim();
+    const url = query
+      ? `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
+      : "https://www.youtube.com";
+    appendBubble("ai", query ? `Opening YouTube for "${query}"...` : "Opening YouTube...", true);
+    speakText(query ? `Opening YouTube for ${query}` : "Opening YouTube");
+    window.open(url, "_blank");
+    return true;
+  }
+
+  if (/^(?:order|buy|shop)\b/i.test(lower)) {
+    const item = text.replace(/^(?:order|buy|shop)\s+/i, "").trim();
+    if (item) {
+      const url = `https://www.amazon.in/s?k=${encodeURIComponent(item)}`;
+      appendBubble(
+        "ai",
+        `Opening "${item}" so you can review and complete the payment safely.`,
+        true
+      );
+      speakText(`Opening ${item}. Please complete your payment on the checkout screen.`);
+      window.open(url, "_blank");
+      return true;
+    }
+  }
+
+  return false;
+}
+
 async function sendMessage(customText = null) {
-  const rawMessage = (customText !== null ? customText : userInput.value).trim();
-  const filePayload = selectedFile ? { ...selectedFile } : null;
-
-  if (!rawMessage && !filePayload) return;
-
-  userInput.value = "";
-  clearAttachment();
-  appendBubble("user", rawMessage, true, filePayload);
-  statusText.textContent = "ANII is thinking...";
-
-  const selectedLang = langSelect.value;
-
-  try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: rawMessage,
-        language: selectedLang === "auto" ? "auto-detect matching the user's language" : selectedLang,
-        file: filePayload
-          ? { name: filePayload.name, mimeType: filePayload.mimeType, base64: filePayload.base64 }
-          : null
-      })
-    });
-
-    const data = await res.json();
-    const reply = data.reply || "Sorry, no reply received.";
-    appendBubble("ai", reply, true);
-    speakText(reply);
-  } catch (err) {
-    appendBubble("ai", "Unable to reach ANII server. Make sure node server.js is running.", false);
-  } finally {
-    statusText.textContent =
-      "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
-  }
-}
-
-function applyThemeColor(hex, save = true) {
-  if (!hex || !hex.startsWith("#") || hex.length !== 7) return;
-  const clean = hex.replace("#", "");
-  const num = parseInt(clean, 16);
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
-
-  const root = document.documentElement;
-  root.style.setProperty("--accent", hex);
-  root.style.setProperty("--accent-r", r);
-  root.style.setProperty("--accent-g", g);
-  root.style.setProperty("--accent-b", b);
-
-  if (themeColorInput) themeColorInput.value = hex.toLowerCase();
-  if (hexCodeText) hexCodeText.textContent = hex.toUpperCase();
-
-  swatches.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.color.toLowerCase() === hex.toLowerCase());
-  });
-
-  if (save) localStorage.setItem("anii_custom_theme", hex);
-}
-
-function toggleMic() {
-  if (!recognition) {
-    statusText.textContent = "Speech recognition requires Chrome, Edge, or Safari.";
-    return;
-  }
-  if (isListening) {
-    recognition.stop();
-  } else {
-    recognition.lang = langSelect.value === "auto" ? "en-IN" : langSelect.value;
-    recognition.start();
-  }
-}
-
-micBtn.addEventListener("click", toggleMic);
-micOrbBtn.addEventListener("click", toggleMic);
-
-privateBtn.addEventListener("click", () => {
-  isPrivateSilent = !isPrivateSilent;
-  privateBtn.classList.toggle("active", isPrivateSilent);
-  privateBtn.textContent = isPrivateSilent ? "🔇" : "🔊";
-  if (isPrivateSilent && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-});
-
-speakerSelect.addEventListener("change", () => {
-  localStorage.setItem("anii_speaker_voice", speakerSelect.value);
-  speakText(`Voice switched to ${speakerSelect.options[speakerSelect.selectedIndex].text.replace(/^[^a-zA-Z]+/, "")}`);
-});
-
-langSelect.addEventListener("change", () => {
-  localStorage.setItem("anii_selected_lang", langSelect.value);
-});
-
-newChatBtn.addEventListener("click", createNewSession);
-
-swatches.forEach((btn) => {
-  btn.addEventListener("click", () => applyThemeColor(btn.dataset.color, true));
-});
-
-themeColorInput.addEventListener("input", (e) => {
-  applyThemeColor(e.target.value, true);
-});
-
-sendBtn.addEventListener("click", () => sendMessage());
-userInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    sendMessage();
-  }
-});
-
-window.addEventListener("DOMContentLoaded", () => {
-  loadVoices();
-  const savedColor = localStorage.getItem("anii_custom_theme") || "#eac4b5";
-  applyThemeColor(savedColor, false);
-
-  const savedLang = localStorage.getItem("anii_selected_lang") || "auto";
-  langSelect.value = savedLang;
-
-  const savedSpeaker = localStorage.getItem("anii_speaker_voice") || "priya";
-  speakerSelect.value = savedSpeaker;
-
-  if (sessions.length === 0) {
-    createNewSession();
-  } else {
-    activeSessionId = sessions[0].id;
-    renderSidebar();
-    renderActiveChat();
-  }
-});
+  const rawMessage = (customText
