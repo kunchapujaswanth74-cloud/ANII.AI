@@ -28,6 +28,8 @@ const swatches = document.querySelectorAll(".swatch");
 
 let isListening = false;
 let isPrivateSilent = false;
+let wakeWordEnabled = false;
+let awaitingCommand = false;
 let selectedFile = null;
 let sessions = JSON.parse(localStorage.getItem("anii_chat_sessions") || "[]");
 let activeSessionId = null;
@@ -45,34 +47,71 @@ if (SpeechRecognition) {
 
   recognition.onstart = () => {
     isListening = true;
-    micBtn.classList.add("listening");
-    micOrbBtn.classList.add("listening");
-    orbRing.classList.add("listening");
-    statusText.textContent = "Listening... Speak in any of 125+ world languages!";
+    micBtn?.classList.add("listening");
+    micOrbBtn?.classList.add("listening");
+    orbRing?.classList.add("listening");
+    if (statusText) {
+      statusText.textContent = awaitingCommand
+        ? "Listening for your command..."
+        : "Listening... Say 'Hey ANII' or speak your command!";
+    }
   };
 
   recognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript.trim();
-    if (transcript) {
-      userInput.value = transcript;
-      sendMessage(transcript);
+    if (!transcript) return;
+
+    // Wake-word detection: "Hey ANII" / "Hey Annie"
+    if (/^(?:hey|hi|ok)\s+(?:anii|annie|ani)\b[,.!?]*$/i.test(transcript)) {
+      promptAndListenForCommand();
+      return;
     }
+
+    awaitingCommand = false;
+    if (userInput) userInput.value = transcript;
+    sendMessage(transcript);
   };
 
   recognition.onerror = (event) => {
-    if (event.error !== "no-speech") {
+    if (event.error !== "no-speech" && statusText) {
       statusText.textContent = "Mic error: " + event.error;
     }
   };
 
   recognition.onend = () => {
     isListening = false;
-    micBtn.classList.remove("listening");
-    micOrbBtn.classList.remove("listening");
-    orbRing.classList.remove("listening");
-    statusText.textContent =
-      "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
+    micBtn?.classList.remove("listening");
+    micOrbBtn?.classList.remove("listening");
+    orbRing?.classList.remove("listening");
+
+    if (wakeWordEnabled && !awaitingCommand) {
+      setTimeout(() => {
+        if (wakeWordEnabled && !isListening) {
+          try {
+            recognition.lang = !langSelect || langSelect.value === "auto" ? "en-IN" : langSelect.value;
+            recognition.start();
+          } catch (_) {}
+        }
+      }, 400);
+    } else if (!awaitingCommand && statusText) {
+      statusText.textContent =
+        "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
+    }
   };
+}
+
+function promptAndListenForCommand() {
+  awaitingCommand = true;
+  if (statusText) statusText.textContent = "ANII: What do you want to do now?";
+  speakText("What do you want to do now?");
+  setTimeout(() => {
+    if (recognition && !isListening) {
+      recognition.lang = !langSelect || langSelect.value === "auto" ? "en-IN" : langSelect.value;
+      try {
+        recognition.start();
+      } catch (_) {}
+    }
+  }, 1500);
 }
 
 function loadVoices() {
@@ -86,7 +125,7 @@ if ("speechSynthesis" in window) {
 }
 
 function detectSpeechLocale(text) {
-  if (langSelect.value !== "auto") return langSelect.value;
+  if (langSelect && langSelect.value !== "auto") return langSelect.value;
   if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
   if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
   if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
@@ -124,7 +163,7 @@ function speakText(text) {
   const clean = text.replace(/[*#_`]/g, "");
   const utterance = new SpeechSynthesisUtterance(clean);
   const locale = detectSpeechLocale(clean);
-  const speaker = speakerSelect.value || "priya";
+  const speaker = speakerSelect?.value || "priya";
 
   utterance.lang = locale;
   utterance.voice = pickVoiceForSpeaker(locale, speaker);
@@ -154,20 +193,20 @@ function speakText(text) {
 
 function clearAttachment() {
   selectedFile = null;
-  fileInput.value = "";
-  attachmentPreview.style.display = "none";
-  attachmentName.textContent = "";
+  if (fileInput) fileInput.value = "";
+  if (attachmentPreview) attachmentPreview.style.display = "none";
+  if (attachmentName) attachmentName.textContent = "";
 }
 
-uploadBtn.addEventListener("click", () => fileInput.click());
-removeAttachmentBtn.addEventListener("click", clearAttachment);
+uploadBtn?.addEventListener("click", () => fileInput?.click());
+removeAttachmentBtn?.addEventListener("click", clearAttachment);
 
-fileInput.addEventListener("change", (e) => {
+fileInput?.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
 
   if (file.size > 15 * 1024 * 1024) {
-    statusText.textContent = "Please choose a file smaller than 15 MB.";
+    if (statusText) statusText.textContent = "Please choose a file smaller than 15 MB.";
     fileInput.value = "";
     return;
   }
@@ -182,8 +221,10 @@ fileInput.addEventListener("change", (e) => {
       base64,
       dataUrl
     };
-    attachmentName.textContent = `${file.type.startsWith("image/") ? "🖼️" : "📄"} ${file.name}`;
-    attachmentPreview.style.display = "flex";
+    if (attachmentName) {
+      attachmentName.textContent = `${file.type.startsWith("image/") ? "🖼️" : "📄"} ${file.name}`;
+    }
+    if (attachmentPreview) attachmentPreview.style.display = "flex";
   };
   reader.readAsDataURL(file);
 });
@@ -209,14 +250,17 @@ function createNewSession() {
 }
 
 function renderSidebar() {
+  if (!pinnedList || !historyList) return;
   pinnedList.innerHTML = "";
   historyList.innerHTML = "";
 
   const pinned = sessions.filter((s) => s.pinned);
   const unpinned = sessions.filter((s) => !s.pinned);
 
-  document.getElementById("pinned-section").style.display = pinned.length ? "block" : "none";
-  document.getElementById("pinned-divider").style.display = pinned.length ? "block" : "none";
+  const pinnedSec = document.getElementById("pinned-section");
+  const pinnedDiv = document.getElementById("pinned-divider");
+  if (pinnedSec) pinnedSec.style.display = pinned.length ? "block" : "none";
+  if (pinnedDiv) pinnedDiv.style.display = pinned.length ? "block" : "none";
 
   const buildItem = (session) => {
     const li = document.createElement("li");
@@ -272,6 +316,7 @@ function renderSidebar() {
 }
 
 function renderActiveChat() {
+  if (!chatBox) return;
   const session = getActiveSession();
   chatBox.innerHTML = WELCOME_HTML;
   if (!session) return;
@@ -282,6 +327,7 @@ function renderActiveChat() {
 }
 
 function appendBubble(role, text, saveToSession = true, attachment = null) {
+  if (!chatBox) return;
   const div = document.createElement("div");
   div.className = `message ${role === "user" ? "user-message" : "ai-message"}`;
 
@@ -333,20 +379,102 @@ function handleAppAction(rawText) {
   const text = rawText.trim();
   const lower = text.toLowerCase();
 
-  // 1. Open WhatsApp (or pre-fill a message)
-  if (lower.includes("whatsapp")) {
-    const msgMatch = text.match(/(?:send|message|say|tell)\s+(.+?)(?:\s+on\s+whatsapp|$)/i);
-    const prefill = msgMatch ? encodeURIComponent(msgMatch[1].trim()) : "";
-    const url = prefill ? `https://wa.me/?text=${prefill}` : "https://wa.me/";
-    appendBubble("ai", "Opening WhatsApp...", true);
-    speakText("Opening WhatsApp");
+  // 1. Wake-word trigger ("Hey ANII" / "Hey Annie")
+  if (/^(?:hey|hi|ok)\s+(?:anii|annie|ani)\b[,.!?]*$/i.test(lower)) {
+    promptAndListenForCommand();
+    return true;
+  }
+
+  // Strip leading "Hey ANII, ..." if spoken or typed in one sentence
+  const cleaned = text.replace(/^(?:hey|hi|ok)\s+(?:anii|annie|ani)[,\s]*/i, "").trim();
+  const cmd = cleaned.toLowerCase();
+
+  // 2. Phone Call ("call 9876543210" or "open phone / dialer")
+  if (/^call\b/i.test(cmd) || cmd.includes("open phone") || cmd.includes("open dialer")) {
+    const digits = cleaned.replace(/[^0-9+]/g, "");
+    const target = digits.length >= 3 ? `tel:${digits}` : "tel:";
+    const msg = digits.length >= 3 ? `Calling ${digits}...` : "Opening phone dialer...";
+    appendBubble("ai", msg, true);
+    speakText(msg);
+    window.location.href = target;
+    return true;
+  }
+
+  // 3. Voice Message (opens Android Share sheet to send audio/note to WhatsApp)
+  if (cmd.includes("voice message") || cmd.includes("voice note")) {
+    appendBubble("ai", "Opening voice message share...", true);
+    speakText("Opening voice message share.");
+    if (navigator.share) {
+      navigator.share({ title: "ANII Voice Message", text: cleaned }).catch(() => {});
+    } else {
+      window.open("https://wa.me/", "_blank");
+    }
+    return true;
+  }
+
+  // 4. Send Message (WhatsApp or SMS)
+  if (cmd.includes("whatsapp") || /^send\s+(?:a\s+)?(?:message|msg|sms)\b/i.test(cmd)) {
+    const msgMatch = cleaned.match(/(?:send|message|msg|sms|say|tell)\s+(.+?)(?:\s+(?:to|on)\s+.+)?$/i);
+    const bodyText = msgMatch ? msgMatch[1].trim() : "";
+    if (cmd.includes("sms")) {
+      const smsUrl = `sms:?body=${encodeURIComponent(bodyText)}`;
+      appendBubble("ai", "Opening SMS messages...", true);
+      speakText("Opening SMS messages");
+      window.location.href = smsUrl;
+    } else {
+      const waUrl = bodyText ? `https://wa.me/?text=${encodeURIComponent(bodyText)}` : "https://wa.me/";
+      appendBubble("ai", "Opening WhatsApp...", true);
+      speakText("Opening WhatsApp");
+      window.open(waUrl, "_blank");
+    }
+    return true;
+  }
+
+  // 5. Food Orders (opens Swiggy / Zomato; payment is completed by the user)
+  if (
+    /^order\s+(?:food|biryani|pizza|burger|meal|dinner|lunch|breakfast|tiffins?)\b/i.test(cmd) ||
+    cmd.includes("swiggy") ||
+    cmd.includes("zomato")
+  ) {
+    const foodItem =
+      cleaned
+        .replace(/^order\s+(?:food\s+)?/i, "")
+        .replace(/\s+(?:on|from)\s+(?:swiggy|zomato)$/i, "")
+        .trim() || "food";
+    const url = cmd.includes("zomato")
+      ? `https://www.zomato.com/search?q=${encodeURIComponent(foodItem)}`
+      : `https://www.swiggy.com/search?query=${encodeURIComponent(foodItem)}`;
+    const note = `Opening "${foodItem}" order page. Please review and complete your payment.`;
+    appendBubble("ai", note, true);
+    speakText(note);
     window.open(url, "_blank");
     return true;
   }
 
-  // 2. Open YouTube (or search/play a video)
-  if (lower.includes("youtube")) {
-    const query = text
+  // 6. Product Orders (opens Amazon; payment is completed by the user)
+  if (/^(?:order|buy|shop)\b/i.test(cmd)) {
+    const item = cleaned.replace(/^(?:order|buy|shop)\s+/i, "").trim();
+    if (item) {
+      const url = `https://www.amazon.in/s?k=${encodeURIComponent(item)}`;
+      const note = `Opening "${item}" so you can review and complete the payment safely.`;
+      appendBubble("ai", note, true);
+      speakText(note);
+      window.open(url, "_blank");
+      return true;
+    }
+  }
+
+  // 7. Open Files
+  if (cmd.includes("open file") || cmd.includes("open files") || cmd.includes("upload file")) {
+    appendBubble("ai", "Opening your device file picker...", true);
+    speakText("Opening your files");
+    fileInput?.click();
+    return true;
+  }
+
+  // 8. Open YouTube / Apps / Websites
+  if (cmd.includes("youtube")) {
+    const query = cleaned
       .replace(/open\s+youtube/gi, "")
       .replace(/(?:search|play|watch|on\s+youtube|in\s+youtube)/gi, "")
       .trim();
@@ -359,32 +487,41 @@ function handleAppAction(rawText) {
     return true;
   }
 
-  // 3. Order / Buy items (opens item search & hands checkout/payment to user)
-  if (/^(?:order|buy|shop)\b/i.test(lower)) {
-    const item = text.replace(/^(?:order|buy|shop)\s+/i, "").trim();
-    if (item) {
-      const url = `https://www.amazon.in/s?k=${encodeURIComponent(item)}`;
-      appendBubble(
-        "ai",
-        `Opening "${item}" so you can review and complete the payment safely.`,
-        true
-      );
-      speakText(`Opening ${item}. Please complete your payment on the checkout screen.`);
-      window.open(url, "_blank");
-      return true;
-    }
+  if (/^open\s+/i.test(cmd)) {
+    const site = cleaned.replace(/^open\s+/i, "").trim().toLowerCase();
+    const knownSites = {
+      instagram: "https://www.instagram.com",
+      facebook: "https://www.facebook.com",
+      google: "https://www.google.com",
+      gmail: "https://mail.google.com",
+      maps: "https://maps.google.com",
+      spotify: "https://open.spotify.com",
+      amazon: "https://www.amazon.in",
+      flipkart: "https://www.flipkart.com",
+      swiggy: "https://www.swiggy.com",
+      zomato: "https://www.zomato.com"
+    };
+    const targetUrl =
+      knownSites[site] ||
+      (site.includes(".")
+        ? `https://${site}`
+        : `https://www.google.com/search?q=${encodeURIComponent(site)}`);
+    appendBubble("ai", `Opening ${site}...`, true);
+    speakText(`Opening ${site}`);
+    window.open(targetUrl, "_blank");
+    return true;
   }
 
   return false;
 }
 
 async function sendMessage(customText = null) {
-  const rawMessage = (customText !== null ? customText : userInput.value).trim();
+  const rawMessage = (customText !== null ? customText : userInput?.value || "").trim();
   const filePayload = selectedFile ? { ...selectedFile } : null;
 
   if (!rawMessage && !filePayload) return;
 
-  userInput.value = "";
+  if (userInput) userInput.value = "";
   clearAttachment();
   appendBubble("user", rawMessage, true, filePayload);
 
@@ -392,9 +529,9 @@ async function sendMessage(customText = null) {
     return;
   }
 
-  statusText.textContent = "ANII is thinking...";
+  if (statusText) statusText.textContent = "ANII is thinking...";
 
-  const selectedLang = langSelect.value;
+  const selectedLang = langSelect?.value || "auto";
 
   try {
     const res = await fetch("/api/chat", {
@@ -410,14 +547,16 @@ async function sendMessage(customText = null) {
     });
 
     const data = await res.json();
-    const reply = data.reply || "Sorry, no reply received.";
+    const reply = data.reply || data.error || "Sorry, no reply received.";
     appendBubble("ai", reply, true);
     speakText(reply);
   } catch (err) {
-    appendBubble("ai", "Unable to reach ANII server. Make sure node server.js is running.", false);
+    appendBubble("ai", "Unable to reach ANII server. Check Render logs or internet connection.", false);
   } finally {
-    statusText.textContent =
-      "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
+    if (statusText) {
+      statusText.textContent =
+        "Tap the orb or speak in any of 125+ world languages — ANII auto-detects & replies!";
+    }
   }
 }
 
@@ -439,7 +578,8 @@ function applyThemeColor(hex, save = true) {
   if (hexCodeText) hexCodeText.textContent = hex.toUpperCase();
 
   swatches.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.color.toLowerCase() === hex.toLowerCase());
+    const c = btn.dataset?.color;
+    if (c) btn.classList.toggle("active", c.toLowerCase() === hex.toLowerCase());
   });
 
   if (save) localStorage.setItem("anii_custom_theme", hex);
@@ -447,21 +587,24 @@ function applyThemeColor(hex, save = true) {
 
 function toggleMic() {
   if (!recognition) {
-    statusText.textContent = "Speech recognition requires Chrome, Edge, or Safari.";
+    if (statusText) statusText.textContent = "Speech recognition requires Chrome, Edge, or Safari.";
     return;
   }
   if (isListening) {
+    wakeWordEnabled = false;
+    awaitingCommand = false;
     recognition.stop();
   } else {
-    recognition.lang = langSelect.value === "auto" ? "en-IN" : langSelect.value;
+    wakeWordEnabled = true;
+    recognition.lang = !langSelect || langSelect.value === "auto" ? "en-IN" : langSelect.value;
     recognition.start();
   }
 }
 
-micBtn.addEventListener("click", toggleMic);
-micOrbBtn.addEventListener("click", toggleMic);
+micBtn?.addEventListener("click", toggleMic);
+micOrbBtn?.addEventListener("click", toggleMic);
 
-privateBtn.addEventListener("click", () => {
+privateBtn?.addEventListener("click", () => {
   isPrivateSilent = !isPrivateSilent;
   privateBtn.classList.toggle("active", isPrivateSilent);
   privateBtn.textContent = isPrivateSilent ? "🔇" : "🔊";
@@ -470,49 +613,38 @@ privateBtn.addEventListener("click", () => {
   }
 });
 
-speakerSelect.addEventListener("change", () => {
+speakerSelect?.addEventListener("change", () => {
   localStorage.setItem("anii_speaker_voice", speakerSelect.value);
-  speakText(`Voice switched to ${speakerSelect.options[speakerSelect.selectedIndex].text.replace(/^[^a-zA-Z]+/, "")}`);
+  speakText(
+    `Voice switched to ${speakerSelect.options[speakerSelect.selectedIndex].text.replace(/^[^a-zA-Z]+/, "")}`
+  );
 });
 
-langSelect.addEventListener("change", () => {
+langSelect?.addEventListener("change", () => {
   localStorage.setItem("anii_selected_lang", langSelect.value);
 });
 
-newChatBtn.addEventListener("click", createNewSession);
+newChatBtn?.addEventListener("click", createNewSession);
 
 swatches.forEach((btn) => {
-  btn.addEventListener("click", () => applyThemeColor(btn.dataset.color, true));
+  btn.addEventListener("click", () => {
+    if (btn.dataset?.color) applyThemeColor(btn.dataset.color, true);
+  });
 });
 
-themeColorInput.addEventListener("input", (e) => {
+themeColorInput?.addEventListener("input", (e) => {
   applyThemeColor(e.target.value, true);
 });
 
-sendBtn.addEventListener("click", () => sendMessage());
-userInput.addEventListener("keydown", (e) => {
+sendBtn?.addEventListener("click", () => sendMessage());
+userInput?.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
     sendMessage();
   }
 });
 
-window.addEventListener("DOMContentLoaded", () => {
+function initApp() {
   loadVoices();
   const savedColor = localStorage.getItem("anii_custom_theme") || "#10B981";
   applyThemeColor(savedColor, false);
-
-  const savedLang = localStorage.getItem("anii_selected_lang") || "auto";
-  langSelect.value = savedLang;
-
-  const savedSpeaker = localStorage.getItem("anii_speaker_voice") || "priya";
-  speakerSelect.value = savedSpeaker;
-
-  if (sessions.length === 0) {
-    createNewSession();
-  } else {
-    activeSessionId = sessions[0].id;
-    renderSidebar();
-    renderActiveChat();
-  }
-});
