@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>ANII AI</title>
   <style>
     :root {
@@ -14,18 +14,19 @@
       --muted: #94a3b8;
       --border: rgba(148, 163, 184, 0.25);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
-      height: 100dvh;
+      height: 100%;
       width: 100%;
-      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
     }
     .wrap {
       display: flex;
       flex-direction: column;
+      height: 100vh;
       height: 100dvh;
       width: 100%;
     }
@@ -41,28 +42,29 @@
     }
     .topbar-left { display: flex; align-items: center; gap: 8px; }
     .logo-sm { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
-    .title { font-size: 0.95rem; font-weight: 700; }
+    .title { font-size: 0.96rem; font-weight: 700; }
     .btn-sm {
       background: var(--accent);
       color: #042f2e;
       border: none;
-      padding: 6px 11px;
+      padding: 8px 12px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       cursor: pointer;
+      touch-action: manipulation;
     }
     /* Voice Orb */
     .hero {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px 12px 6px;
+      padding: 8px 12px 4px;
       flex-shrink: 0;
     }
     .orb {
-      width: 66px;
-      height: 66px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       border: 3px solid var(--accent);
       background: var(--card);
@@ -70,15 +72,16 @@
       overflow: hidden;
       cursor: pointer;
       padding: 0;
+      touch-action: manipulation;
     }
     .orb.listening {
       border-color: #ef4444;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.85);
     }
-    .orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .orb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .status {
-      margin-top: 6px;
-      font-size: 0.82rem;
+      margin-top: 5px;
+      font-size: 0.8rem;
       color: var(--muted);
       text-align: center;
       max-width: 340px;
@@ -95,28 +98,31 @@
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      touch-action: manipulation;
     }
+    .chip:active { background: #1e293b; border-color: var(--accent); }
     /* Chat Feed */
     .chat {
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      min-height: 0;
+      min-height: 80px;
     }
     .msg {
       max-width: 85%;
       padding: 10px 13px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       line-height: 1.45;
       white-space: pre-wrap;
       word-break: break-word;
@@ -132,15 +138,18 @@
       flex-direction: column;
       gap: 8px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 50;
     }
-    .row { display: flex; gap: 8px; align-items: center; }
+    .row { display: flex; gap: 6px; align-items: center; }
     select {
       flex: 1;
+      min-width: 0;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 8px;
+      padding: 8px;
       font-size: 0.84rem;
     }
     .icon-btn {
@@ -148,31 +157,39 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
     }
     .icon-btn.active { border-color: var(--accent); color: var(--accent); }
     .input-box {
       flex: 1;
+      min-width: 0;
       background: var(--input);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.94rem;
+      padding: 11px 12px;
+      font-size: 16px;
       outline: none;
     }
+    .input-box:focus { border-color: var(--accent); }
     .send-btn {
       background: var(--accent);
       color: #042f2e;
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 0.92rem;
+      padding: 11px 18px;
+      font-weight: 800;
+      font-size: 0.95rem;
       cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
     }
+    .send-btn:active { opacity: 0.8; transform: scale(0.98); }
     #file-badge {
       display: none;
       justify-content: space-between;
@@ -191,47 +208,48 @@
         <img src="/icon_512.png" class="logo-sm" alt="ANII" onerror="this.style.display='none'" />
         <span class="title">ANII AI</span>
       </div>
-      <button type="button" class="btn-sm" onclick="clearChat()">+ New Chat</button>
+      <button type="button" class="btn-sm" id="new-btn">+ New Chat</button>
     </div>
 
     <div class="hero">
-      <button type="button" class="orb" id="orb-btn" onclick="toggleMic()">
+      <button type="button" class="orb" id="orb-btn">
         <img src="/icon_512.png" alt="Hey ANII" onerror="this.style.display='none'" />
       </button>
       <div class="status" id="status">Tap logo or say "Hey ANII" — Ready</div>
     </div>
 
     <div class="chips">
-      <button type="button" class="chip" onclick="runText('Open WhatsApp')">💬 WhatsApp</button>
-      <button type="button" class="chip" onclick="runText('Open Google')">🔍 Google</button>
-      <button type="button" class="chip" onclick="runText('Open YouTube')">▶️ YouTube</button>
-      <button type="button" class="chip" onclick="runText('Order food')">🍔 Food Order</button>
-      <button type="button" class="chip" onclick="runText('Order shopping')">🛒 Order</button>
-      <button type="button" class="chip" onclick="runText('Open files')">📂 Files</button>
+      <button type="button" class="chip" data-cmd="Open WhatsApp">💬 WhatsApp</button>
+      <button type="button" class="chip" data-cmd="Open Google">🔍 Google</button>
+      <button type="button" class="chip" data-cmd="Open YouTube">▶️ YouTube</button>
+      <button type="button" class="chip" data-cmd="Order food">🍔 Food Order</button>
+      <button type="button" class="chip" data-cmd="Order shopping">🛒 Order</button>
+      <button type="button" class="chip" data-cmd="Open files">📂 Files</button>
     </div>
 
     <div class="chat" id="chat">
-      <div class="msg ai">Hello! Say "Hey ANII" or type any question, message, call, or order command below.</div>
+      <div class="msg ai">Hello! Tap the input box below, type a message, and tap Send ▶.</div>
     </div>
 
     <div class="footer">
       <div id="file-badge">
         <span id="file-label"></span>
-        <button type="button" class="icon-btn" onclick="clearFile()">✕</button>
+        <button type="button" class="icon-btn" id="clear-file-btn">✕</button>
       </div>
 
       <div class="row">
         <select id="lang">
-          <option value="auto">🌐 Auto Language</option>
-          <option value="te-IN">Telugu (తెలుగు)</option>
+          <option value="auto">🌐 Auto</option>
+          <option value="te-IN">Telugu</option>
           <option value="en-IN">English</option>
-          <option value="hi-IN">Hindi (हिन्दी)</option>
-          <option value="ta-IN">Tamil (தமிழ்)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ta-IN">Tamil</option>
         </select>
-        <button type="button" class="icon-btn" id="mute-btn" onclick="toggleMute()">🔊</button>
-        <button type="button" class="icon-btn" id="wake-btn" onclick="toggleWake()">🎤 Hey ANII: OFF</button>
-        <button type="button" class="icon-btn" onclick="document.getElementById('file-in').click()">📎</button>
-        <input type="file" id="file-in" hidden onchange="pickFile(event)" />
+        <button type="button" class="icon-btn" id="mute-btn">🔊 On</button>
+        <button type="button" class="icon-btn" id="test-voice-btn">🔈 Test</button>
+        <button type="button" class="icon-btn" id="wake-btn">🎤 Hey ANII: OFF</button>
+        <button type="button" class="icon-btn" id="file-btn">📎</button>
+        <input type="file" id="file-in" hidden />
       </div>
 
       <div class="row">
@@ -240,9 +258,9 @@
           id="msg-input"
           class="input-box"
           placeholder="Type message or command..."
-          onkeydown="if(event.key==='Enter'){event.preventDefault();sendNow();}"
+          autocomplete="off"
         />
-        <button type="button" class="send-btn" onclick="sendNow()">Send ▶</button>
+        <button type="button" class="send-btn" id="send-btn">Send ▶</button>
       </div>
     </div>
   </div>
@@ -257,14 +275,69 @@
     let wakeOn = false;
     let waitingCmd = false;
     let attachedFile = null;
+    let audioUnlocked = false;
+    let cachedVoices = [];
 
     const chatEl = document.getElementById("chat");
     const inputEl = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
     const statusEl = document.getElementById("status");
     const orbEl = document.getElementById("orb-btn");
     const wakeEl = document.getElementById("wake-btn");
     const muteEl = document.getElementById("mute-btn");
+    const testVoiceBtn = document.getElementById("test-voice-btn");
     const langEl = document.getElementById("lang");
+    const fileIn = document.getElementById("file-in");
+
+    function refreshVoices() {
+      if ("speechSynthesis" in window) {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ("speechSynthesis" in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    // Unlock Android Chrome speechSynthesis on first user touch
+    function unlockAudio() {
+      if (audioUnlocked || !("speechSynthesis" in window)) return;
+      try {
+        const u = new SpeechSynthesisUtterance("");
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+        audioUnlocked = true;
+      } catch (_) {}
+    }
+    document.addEventListener("touchstart", unlockAudio, { once: true });
+    document.addEventListener("click", unlockAudio, { once: true });
+
+    function speak(text) {
+      if (isMuted || !("speechSynthesis" in window)) return;
+      try {
+        const synth = window.speechSynthesis;
+        synth.cancel();
+        if (synth.paused) synth.resume();
+
+        const clean = text.replace(/[*#_`]/g, "").trim();
+        if (!clean) return;
+
+        const u = new SpeechSynthesisUtterance(clean);
+        const locale = /[\u0C00-\u0C7F]/.test(clean) ? "te-IN" : "en-IN";
+        u.lang = locale;
+        u.volume = 1.0;
+        u.rate = 1.0;
+        u.pitch = 1.05;
+
+        const voices = cachedVoices.length ? cachedVoices : synth.getVoices();
+        const match = voices.find((v) => v.lang.toLowerCase().startsWith(locale.split("-")[0]));
+        if (match) u.voice = match;
+
+        synth.speak(u);
+      } catch (err) {
+        statusEl.textContent = "Speaker error: " + err.message;
+      }
+    }
 
     function addMsg(role, text) {
       const div = document.createElement("div");
@@ -274,27 +347,32 @@
       chatEl.scrollTop = chatEl.scrollHeight;
     }
 
-    function clearChat() {
+    document.getElementById("new-btn").addEventListener("click", () => {
       chatEl.innerHTML = '<div class="msg ai">New chat started. How can ANII help you?</div>';
-    }
+    });
 
-    function speak(text) {
-      if (isMuted || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
-        u.lang = /[\u0C00-\u0C7F]/.test(text) ? "te-IN" : "en-IN";
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
-    }
-
-    function toggleMute() {
+    muteEl.addEventListener("click", () => {
       isMuted = !isMuted;
-      muteEl.textContent = isMuted ? "🔇" : "🔊";
+      muteEl.textContent = isMuted ? "🔇 Off" : "🔊 On";
       if (isMuted && "speechSynthesis" in window) window.speechSynthesis.cancel();
-    }
+    });
 
-    function pickFile(e) {
+    testVoiceBtn.addEventListener("click", () => {
+      isMuted = false;
+      muteEl.textContent = "🔊 On";
+      unlockAudio();
+      addMsg("ai", "Testing speaker: Hello! ANII AI speaker is working.");
+      speak("Hello! ANII AI speaker is working.");
+    });
+
+    document.getElementById("file-btn").addEventListener("click", () => fileIn.click());
+    document.getElementById("clear-file-btn").addEventListener("click", () => {
+      attachedFile = null;
+      fileIn.value = "";
+      document.getElementById("file-badge").style.display = "none";
+    });
+
+    fileIn.addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const reader = new FileReader();
@@ -308,13 +386,7 @@
         document.getElementById("file-badge").style.display = "flex";
       };
       reader.readAsDataURL(f);
-    }
-
-    function clearFile() {
-      attachedFile = null;
-      document.getElementById("file-in").value = "";
-      document.getElementById("file-badge").style.display = "none";
-    }
+    });
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null;
@@ -344,7 +416,7 @@
           return;
         }
         waitingCmd = false;
-        runText(spoken);
+        sendNow(spoken);
       };
 
       rec.onerror = (e) => {
@@ -366,7 +438,8 @@
       };
     }
 
-    function toggleMic() {
+    orbEl.addEventListener("click", () => {
+      unlockAudio();
       if (!rec) {
         statusEl.textContent = "Voice mic not supported in this browser.";
         return;
@@ -381,9 +454,10 @@
         rec.lang = langEl.value === "auto" ? "en-IN" : langEl.value;
         try { rec.start(); } catch (_) {}
       }
-    }
+    });
 
-    function toggleWake() {
+    wakeEl.addEventListener("click", () => {
+      unlockAudio();
       if (!rec) {
         statusEl.textContent = "Voice mic not supported in this browser.";
         return;
@@ -397,7 +471,7 @@
       } else if (!wakeOn && isListening) {
         rec.stop();
       }
-    }
+    });
 
     function handleCommand(raw) {
       const cleaned = raw.replace(/^(?:hey|hi|ok)\s+(?:anii|annie|ani)[,\s]*/i, "").trim();
@@ -451,24 +525,23 @@
       if (cmd.includes("open file")) {
         addMsg("ai", "Opening files...");
         speak("Opening files");
-        document.getElementById("file-in").click();
+        fileIn.click();
         return true;
       }
       return false;
     }
 
-    function runText(text) {
-      inputEl.value = text;
-      sendNow();
-    }
-
-    async function sendNow() {
-      const text = inputEl.value.trim();
+    async function sendNow(customText) {
+      unlockAudio();
+      const text = (typeof customText === "string" ? customText : inputEl.value).trim();
       const file = attachedFile;
       if (!text && !file) return;
 
       inputEl.value = "";
-      clearFile();
+      attachedFile = null;
+      fileIn.value = "";
+      document.getElementById("file-badge").style.display = "none";
+
       addMsg("user", text || "📎 " + file.name);
 
       if (text && handleCommand(text)) return;
@@ -494,6 +567,26 @@
         statusEl.textContent = 'Tap logo or say "Hey ANII" — Ready';
       }
     }
+
+    // Bind both pointerdown/click and Enter key so Android Chrome never misses a tap
+    sendBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      sendNow();
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendNow();
+      }
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const cmd = chip.getAttribute("data-cmd");
+        if (cmd) sendNow(cmd);
+      });
+    });
   </script>
 </body>
 </html>
