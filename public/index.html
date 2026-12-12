@@ -18,9 +18,7 @@
       --muted: #94a3b8;
       --border: rgba(148, 163, 184, 0.24);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       background: var(--bg);
       color: var(--text);
@@ -28,8 +26,6 @@
       min-height: 100dvh;
       display: flex;
     }
-
-    /* Sidebar */
     .sidebar {
       width: 260px;
       background: var(--sidebar-bg);
@@ -42,7 +38,6 @@
       z-index: 50;
       transition: transform 0.25s ease;
     }
-
     .side-top { display: flex; align-items: center; justify-content: space-between; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
@@ -56,7 +51,6 @@
       padding: 2px 8px;
       margin-top: 2px;
     }
-
     .close-btn {
       display: none;
       background: none;
@@ -66,7 +60,6 @@
       cursor: pointer;
       padding: 4px 8px;
     }
-
     .new-btn {
       width: 100%;
       padding: 10px;
@@ -78,7 +71,6 @@
       font-size: 0.92rem;
       cursor: pointer;
     }
-
     .history-wrap { flex: 1; overflow-y: auto; }
     .sec-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
     .history-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
@@ -92,26 +84,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .history-item.active {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
-    }
-
+    .history-item.active { background: var(--accent-soft); border: 1px solid var(--accent); }
     .theme-box { border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.84rem; }
     .theme-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .theme-row input[type="color"] { width: 32px; height: 28px; border: none; background: none; cursor: pointer; }
     .dots { display: flex; gap: 6px; margin-top: 8px; }
     .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-
-    /* Main Workspace */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 100dvh;
-    }
-
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 100dvh; }
     .header {
       display: flex;
       align-items: center;
@@ -122,7 +101,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-
     .menu-btn {
       display: none;
       width: 36px;
@@ -134,11 +112,8 @@
       font-size: 1.1rem;
       cursor: pointer;
     }
-
     .header img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
     .header h1 { font-size: 0.96rem; font-weight: 700; }
-
-    /* Voice Logo Orb */
     .orb-area {
       display: flex;
       flex-direction: column;
@@ -146,7 +121,6 @@
       text-align: center;
       padding: 8px 14px 4px;
     }
-
     .orb-btn {
       width: 64px;
       height: 64px;
@@ -158,23 +132,10 @@
       cursor: pointer;
       padding: 0;
     }
-
-    .orb-btn.listening {
-      border-color: #ef4444;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.75);
-    }
-
+    .orb-btn.listening { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.75); }
     .orb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .status { font-size: 0.82rem; color: var(--muted); margin-top: 6px; max-width: 360px; }
-
-    /* Direct App Shortcuts */
-    .shortcuts {
-      display: flex;
-      gap: 6px;
-      padding: 6px 12px;
-      overflow-x: auto;
-    }
-
+    .shortcuts { display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto; }
     .shortcut {
       display: inline-flex;
       align-items: center;
@@ -188,8 +149,6 @@
       font-weight: 600;
       white-space: nowrap;
     }
-
-    /* Messages Feed */
     .messages {
       flex: 1;
       padding: 10px 14px 165px;
@@ -198,7 +157,6 @@
       gap: 10px;
       overflow-y: auto;
     }
-
     .bubble {
       max-width: 82%;
       padding: 10px 14px;
@@ -208,12 +166,9 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
-
     .bubble.user { align-self: flex-end; background: #1d4ed8; color: #ffffff; }
     .bubble.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
     .bubble a { color: var(--accent); font-weight: 700; text-decoration: underline; }
-
-    /* Sticky Input Dock */
     .dock {
       position: sticky;
       bottom: 0;
@@ -227,9 +182,7 @@
       flex-direction: column;
       gap: 8px;
     }
-
     .dock-row { display: flex; gap: 8px; align-items: center; }
-
     select {
       flex: 1;
       min-width: 0;
@@ -240,7 +193,6 @@
       padding: 8px 10px;
       font-size: 0.85rem;
     }
-
     .tool-btn {
       height: 36px;
       padding: 0 11px;
@@ -251,11 +203,8 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
-
     .tool-btn.active { border-color: var(--accent); color: var(--accent); }
-
     .search-form { display: flex; gap: 8px; width: 100%; }
-
     .search-input {
       flex: 1;
       min-width: 0;
@@ -266,12 +215,7 @@
       color: var(--text);
       font-size: 16px;
     }
-
-    .search-input:focus {
-      outline: 2px solid var(--accent);
-      border-color: var(--accent);
-    }
-
+    .search-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
     .send-btn {
       padding: 0 18px;
       border: none;
@@ -283,7 +227,6 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-
     @media (max-width: 768px) {
       .menu-btn, .close-btn { display: inline-flex; align-items: center; justify-content: center; }
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
@@ -301,7 +244,7 @@
           <span class="pill">Auto (125+ Languages)</span>
         </div>
       </div>
-      <button type="button" class="close-btn" onclick="toggleSidebar(false)">✕</button>
+      <button type="button" class="close-btn" onclick="document.getElementById('sidebar').classList.remove('open')">✕</button>
     </div>
 
     <button type="button" class="new-btn" onclick="newChat()">+ New Chat</button>
@@ -329,7 +272,7 @@
 
   <main class="main">
     <header class="header">
-      <button type="button" class="menu-btn" onclick="toggleSidebar(true)">☰</button>
+      <button type="button" class="menu-btn" onclick="document.getElementById('sidebar').classList.add('open')">☰</button>
       <img src="/icon_512.png" alt="ANII AI" />
       <h1>ANII AI — Global Multilingual Edition</h1>
     </header>
@@ -360,10 +303,10 @@
       <div class="dock-row">
         <select id="lang-select">
           <option value="auto">🌐 Auto (125+)</option>
-          <option value="te-IN">Telugu (తెలుగు)</option>
+          <option value="te-IN">Telugu</option>
           <option value="en-IN">English</option>
-          <option value="hi-IN">Hindi (हिन्दी)</option>
-          <option value="ta-IN">Tamil (தமிழ்)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ta-IN">Tamil</option>
         </select>
 
         <select id="voice-select">
@@ -384,52 +327,27 @@
         <input type="file" id="file-input" hidden onchange="attachFile(event)" />
       </div>
 
-      <form class="search-form" onsubmit="event.preventDefault(); handleSend();">
+      <div class="search-form">
         <input
-          type="search"
+          type="text"
           id="query-input"
-          enterkeyhint="send"
+          class="search-input"
           placeholder="Search or ask ANII anything..."
           autocomplete="off"
+          onkeydown="if(event.key==='Enter'){handleSend();}"
         />
-        <button type="submit" class="send-btn">Send ▶</button>
-      </form>
+        <button type="button" class="send-btn" onclick="handleSend()">Send ▶</button>
+      </div>
     </footer>
   </main>
 
   <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (list) {
-        list.forEach(function (sw) { sw.unregister(); });
-      });
-    }
-
-    var messagesEl = document.getElementById("messages");
-    var queryInput = document.getElementById("query-input");
-    var statusEl = document.getElementById("status");
-    var langSelect = document.getElementById("lang-select");
-    var voiceSelect = document.getElementById("voice-select");
-    var muteBtn = document.getElementById("mute-btn");
-    var wakeBtn = document.getElementById("wake-btn");
-    var orbBtn = document.getElementById("orb-btn");
-
     var muted = false;
     var listening = false;
     var wakeMode = false;
     var currentFile = null;
     var chats = [];
     var currentId = null;
-
-    try {
-      var stored = JSON.parse(localStorage.getItem("anii_v4_chats") || "[]");
-      if (Array.isArray(stored)) chats = stored;
-    } catch (e) {
-      localStorage.removeItem("anii_v4_chats");
-    }
-
-    function toggleSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("open", open);
-    }
 
     function setTheme(hex) {
       if (!hex || hex.charAt(0) !== "#" || hex.length !== 7) return;
@@ -448,24 +366,58 @@
         var clean = String(text).replace(/[*#_`]/g, "").trim();
         if (!clean) return;
         var utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = /[\u0C00-\u0C7F]/.test(clean) ? "te-IN" : "en-IN";
-        var v = voiceSelect.value;
+        utter.lang = clean.charCodeAt(0) > 255 ? "te-IN" : "en-IN";
+        var v = document.getElementById("voice-select").value;
         utter.pitch = v === "arjun" ? 0.85 : v === "vikram" ? 0.95 : 1.15;
         utter.rate = 1.02;
         synth.speak(utter);
       } catch (e) {}
     }
 
+    function addBubble(role, text, save, url, label) {
+      var messagesEl = document.getElementById("messages");
+      var div = document.createElement("div");
+      div.className = "bubble " + role;
+      div.textContent = text;
+      if (url) {
+        var br = document.createElement("br");
+        var a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = label || "Open Link";
+        div.appendChild(br);
+        div.appendChild(a);
+      }
+      messagesEl.appendChild(div);
+      div.scrollIntoView({ behavior: "smooth", block: "end" });
+
+      if (save) {
+        var active = chats.find(function (x) { return x.id === currentId; });
+        if (!active) {
+          var id = "c_" + Date.now();
+          active = { id: id, title: text.slice(0, 24), items: [] };
+          chats.unshift(active);
+          currentId = id;
+        } else if (role === "user" && active.items.length === 0) {
+          active.title = text.slice(0, 24);
+        }
+        active.items.push({ role: role, text: text });
+        try { localStorage.setItem("anii_v4_chats", JSON.stringify(chats)); } catch (e) {}
+        renderHistory();
+      }
+    }
+
     function testAudio() {
       muted = false;
-      muteBtn.textContent = "🔊";
+      document.getElementById("mute-btn").textContent = "🔊";
       addBubble("ai", "Speaker test: ANII AI voice is working.", false);
       speak("Speaker test: ANII AI voice is working.");
     }
 
     function toggleMute() {
       muted = !muted;
-      muteBtn.textContent = muted ? "🔇" : "🔊";
+      document.getElementById("mute-btn").textContent = muted ? "🔇" : "🔊";
       if (muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
@@ -475,7 +427,7 @@
       var reader = new FileReader();
       reader.onload = function () {
         currentFile = { name: f.name, mimeType: f.type || "application/octet-stream", base64: reader.result.split(",")[1] };
-        document.getElementById("file-name").textContent = "📎 " + f.name;
+        document.getElementById("file-name").textContent = f.name;
         document.getElementById("file-bar").style.display = "flex";
       };
       reader.readAsDataURL(f);
@@ -487,18 +439,14 @@
       document.getElementById("file-bar").style.display = "none";
     }
 
-    function saveChats() {
-      try { localStorage.setItem("anii_v4_chats", JSON.stringify(chats)); } catch (e) {}
-    }
-
     function newChat() {
       var id = "c_" + Date.now();
       chats.unshift({ id: id, title: "New Chat", items: [] });
       currentId = id;
-      saveChats();
+      try { localStorage.setItem("anii_v4_chats", JSON.stringify(chats)); } catch (e) {}
       renderHistory();
-      messagesEl.innerHTML = "";
-      toggleSidebar(false);
+      document.getElementById("messages").innerHTML = "";
+      document.getElementById("sidebar").classList.remove("open");
     }
 
     function renderHistory() {
@@ -511,47 +459,19 @@
         li.onclick = function () {
           currentId = c.id;
           renderHistory();
-          messagesEl.innerHTML = "";
+          document.getElementById("messages").innerHTML = "";
           c.items.forEach(function (m) { addBubble(m.role, m.text, false); });
-          toggleSidebar(false);
+          document.getElementById("sidebar").classList.remove("open");
         };
         list.appendChild(li);
       });
     }
 
-    function addBubble(role, text, save, url, label) {
-      var div = document.createElement("div");
-      div.className = "bubble " + role;
-      div.textContent = text;
-      if (url) {
-        var br = document.createElement("br");
-        var a = document.createElement("a");
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = label || "Open Link ↗";
-        div.appendChild(br);
-        div.appendChild(a);
-      }
-      messagesEl.appendChild(div);
-      div.scrollIntoView({ behavior: "smooth", block: "end" });
-
-      if (save) {
-        var active = chats.find(function (x) { return x.id === currentId; });
-        if (!active) { newChat(); active = chats[0]; }
-        if (role === "user" && active.items.length === 0) active.title = text.slice(0, 24);
-        active.items.push({ role: role, text: text });
-        saveChats();
-        renderHistory();
-      }
-    }
-
     function runAction(raw) {
       var low = raw.toLowerCase().trim();
       if (low === "hey anii" || low === "hey annie" || low === "hi anii") {
-        statusEl.textContent = "What do you want to do now?";
+        document.getElementById("status").textContent = "What do you want to do now?";
         speak("What do you want to do now?");
-        if (rec && !listening) setTimeout(function () { try { rec.start(); } catch (e) {} }, 1200);
         return true;
       }
       if (low.indexOf("call ") === 0) {
@@ -562,7 +482,7 @@
         return true;
       }
       if (low.indexOf("whatsapp") !== -1) {
-        addBubble("ai", "Opening WhatsApp...", true, "https://wa.me/", "Open WhatsApp ↗");
+        addBubble("ai", "Opening WhatsApp...", true, "https://wa.me/", "Open WhatsApp");
         speak("Opening WhatsApp");
         window.open("https://wa.me/", "_blank");
         return true;
@@ -570,9 +490,54 @@
       if (low.indexOf("google") !== -1 || low.indexOf("search ") === 0) {
         var q = raw.replace(/open google/i, "").replace(/search/i, "").trim();
         var gUrl = q ? "https://www.google.com/search?q=" + encodeURIComponent(q) : "https://www.google.com";
-        addBubble("ai", q ? "Searching Google for " + q : "Opening Google...", true, gUrl, "Open Google ↗");
+        addBubble("ai", q ? "Searching Google for " + q : "Opening Google...", true, gUrl, "Open Google");
         speak(q ? "Searching Google for " + q : "Opening Google");
         window.open(gUrl, "_blank");
         return true;
       }
-      if (low.indexOf
+      if (low.indexOf("youtube") !== -1) {
+        var yq = raw.replace(/open youtube/i, "").replace(/search|play/i, "").trim();
+        var yUrl = yq ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(yq) : "https://www.youtube.com";
+        addBubble("ai", yq ? "Opening YouTube for " + yq : "Opening YouTube...", true, yUrl, "Open YouTube");
+        speak(yq ? "Opening YouTube for " + yq : "Opening YouTube");
+        window.open(yUrl, "_blank");
+        return true;
+      }
+      if (low.indexOf("order food") === 0) {
+        addBubble("ai", "Opening Swiggy food order page. Please complete your payment.", true, "https://www.swiggy.com", "Open Swiggy");
+        speak("Opening Swiggy food order page.");
+        window.open("https://www.swiggy.com", "_blank");
+        return true;
+      }
+      if (low.indexOf("order") === 0) {
+        var item = raw.slice(5).trim();
+        var aUrl = item ? "https://www.amazon.in/s?k=" + encodeURIComponent(item) : "https://www.amazon.in";
+        addBubble("ai", "Opening order page. Please complete your payment.", true, aUrl, "Open Amazon");
+        speak("Opening order page");
+        window.open(aUrl, "_blank");
+        return true;
+      }
+      return false;
+    }
+
+    async function handleSend(spokenText) {
+      var input = document.getElementById("query-input");
+      var statusEl = document.getElementById("status");
+      var text = (typeof spokenText === "string" ? spokenText : input.value).trim();
+      var file = currentFile;
+      if (!text && !file) return;
+
+      input.value = "";
+      removeFile();
+      addBubble("user", text || file.name, true);
+
+      if (text && runAction(text)) return;
+
+      statusEl.textContent = "ANII is thinking...";
+      try {
+        var res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            langu
