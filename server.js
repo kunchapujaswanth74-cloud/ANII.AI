@@ -11,13 +11,20 @@ app.use(cors());
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
-// Serve static files from /public first, with root fallback
 const publicDir = path.join(__dirname, "public");
 app.use(express.static(publicDir));
 app.use(express.static(__dirname));
 
 const apiKey = process.env.GEMINI_API_KEY;
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
+
+// Quick health check endpoint
+app.get("/api/health", (req, res) => {
+  res.json({
+    ok: true,
+    hasApiKey: Boolean(apiKey)
+  });
+});
 
 app.post("/api/chat", async (req, res) => {
   try {
@@ -70,8 +77,8 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-// Fallback route for SPA / root requests
-app.get("*", (req, res) => {
+// Express 4 & 5 compatible fallback (avoids Express 5 '*' wildcard crash)
+app.use((req, res) => {
   res.sendFile(path.join(publicDir, "index.html"), (err) => {
     if (err) {
       res.sendFile(path.join(__dirname, "index.html"));
