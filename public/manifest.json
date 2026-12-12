@@ -1,6 +1,8 @@
 {
+  "id": "/",
   "name": "ANII AI",
   "short_name": "ANII AI",
+  "description": "Speak or chat in 125+ languages with natural AI voices and custom themes",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#071324",
@@ -10,7 +12,7 @@
       "src": "/icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
