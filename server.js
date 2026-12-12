@@ -1,117 +1,84 @@
-require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+require("dotenv").config();
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json({ limit: "25mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
-let cachedWorkingModel = null;
+// Serve static files from /public first, with root fallback
+const publicDir = path.join(__dirname, "public");
+app.use(express.static(publicDir));
+app.use(express.static(__dirname));
 
-async function getMultimodalModels(apiKey) {
-  const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(listUrl);
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(data?.error?.message || `Failed to list models (HTTP ${res.status})`);
-  }
-
-  return (data.models || [])
-    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-    .map((m) => m.name.replace(/^models\//, ""))
-    .filter((name) => !/(tts|audio|image|vision|embedding|aqa|robotics|computer-use|learnlm)/i.test(name));
-}
-
-async function askGemini(parts) {
-  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is missing in your .env file.");
-  }
-
-  const candidates = cachedWorkingModel ? [cachedWorkingModel] : await getMultimodalModels(apiKey);
-  if (candidates.length === 0) {
-    throw new Error("No Gemini text/multimodal models found for this API key.");
-  }
-
-  const ordered = [
-    ...candidates.filter((m) => m.includes("flash") && !m.includes("lite")),
-    ...candidates.filter((m) => m.includes("flash") && m.includes("lite")),
-    ...candidates.filter((m) => m.includes("pro")),
-    ...candidates
-  ];
-  const uniqueModels = [...new Set(ordered)];
-
-  let lastError = null;
-  for (const model of uniqueModels) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }]
-      })
-    });
-
-    const data = await response.json();
-    if (response.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-      if (cachedWorkingModel !== model) {
-        cachedWorkingModel = model;
-        console.log("Using Gemini model:", model);
-      }
-      return data.candidates[0].content.parts[0].text;
-    }
-
-    lastError = data?.error?.message || `HTTP ${response.status} on ${model}`;
-  }
-
-  cachedWorkingModel = null;
-  throw new Error(lastError);
-}
+const apiKey = process.env.GEMINI_API_KEY;
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message = "", language = "en-US", file = null } = req.body;
-    if (!message && !file) {
-      return res.status(400).json({ error: "Message or file is required" });
+    if (!genAI) {
+      return res.status(500).json({
+        error: "GEMINI_API_KEY is missing in Render Environment Variables."
+      });
     }
 
-    const instruction = `You are ANII, a helpful multilingual AI assistant. Reply clearly and concisely in the language matching locale "${language}".`;
-    const parts = [
-      {
-        text: message
-          ? `${instruction}\n\nUser says: ${message}`
-          : `${instruction}\n\nAnalyze and explain the attached file/image clearly.`
-      }
-    ];
+    const { message, language, file } = req.body || {};
+
+    if (!message && !file) {
+      return res.status(400).json({ error: "Please enter a message or attach a file." });
+    }
+
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      systemInstruction:
+        "You are ANII AI, a helpful, concise, multilingual personal AI assistant. Always reply in the same language requested or used by the user."
+    });
+
+    const parts = [];
 
     if (file && file.base64 && file.mimeType) {
       parts.push({
-        inline_data: {
-          mime_type: file.mimeType,
-          data: file.base64
+        inlineData: {
+          data: file.base64,
+          mimeType: file.mimeType
         }
       });
     }
 
-    const reply = await askGemini(parts);
-    res.json({ reply });
-  } catch (error) {
-    console.error("Gemini API Error:", error.message);
-    res.status(500).json({
-      reply: `Gemini Error: ${error.message}`
+    const promptText = message
+      ? language && !language.startsWith("auto")
+        ? `Respond in language (${language}): ${message}`
+        : message
+      : "Analyze this attached file and summarize or answer clearly.";
+
+    parts.push({ text: promptText });
+
+    const result = await model.generateContent(parts);
+    const reply = result?.response?.text() || "Sorry, I could not generate a response.";
+
+    return res.json({ reply });
+  } catch (err) {
+    console.error("ANII /api/chat error:", err);
+    return res.status(500).json({
+      error: err?.message || "Server error while contacting Gemini API."
     });
   }
 });
 
+// Fallback route for SPA / root requests
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(publicDir, "index.html"), (err) => {
+    if (err) {
+      res.sendFile(path.join(__dirname, "index.html"));
+    }
+  });
 });
 
 app.listen(PORT, () => {
-  console.log(`ANII-AI server running on http://localhost:${PORT}`);
+  console.log(`ANII AI server running on port ${PORT}`);
 });
