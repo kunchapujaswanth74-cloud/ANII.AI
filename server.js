@@ -2,7 +2,6 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 require("dotenv").config();
-const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,19 +15,45 @@ app.use(express.static(publicDir));
 app.use(express.static(__dirname));
 
 const apiKey = process.env.GEMINI_API_KEY;
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
-// Quick health check endpoint
+// Health check route
 app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
-    hasApiKey: Boolean(apiKey)
+    hasApiKey: Boolean(apiKey),
+    model: "gemini-3.5-flash-lite"
   });
 });
 
+async function callGeminiAPI(modelName, parts) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [
+          {
+            text: "You are ANII AI, a helpful, concise, multilingual personal AI assistant. Always reply in the same language requested or used by the user."
+          }
+        ]
+      },
+      contents: [{ role: "user", parts }]
+    })
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.error?.message || `Gemini API HTTP ${response.status}`);
+  }
+
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+}
+
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!genAI) {
+    if (!apiKey) {
       return res.status(500).json({
         error: "GEMINI_API_KEY is missing in Render Environment Variables."
       });
@@ -40,19 +65,13 @@ app.post("/api/chat", async (req, res) => {
       return res.status(400).json({ error: "Please enter a message or attach a file." });
     }
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction:
-        "You are ANII AI, a helpful, concise, multilingual personal AI assistant. Always reply in the same language requested or used by the user."
-    });
-
     const parts = [];
 
     if (file && file.base64 && file.mimeType) {
       parts.push({
         inlineData: {
-          data: file.base64,
-          mimeType: file.mimeType
+          mimeType: file.mimeType,
+          data: file.base64
         }
       });
     }
@@ -65,10 +84,15 @@ app.post("/api/chat", async (req, res) => {
 
     parts.push({ text: promptText });
 
-    const result = await model.generateContent(parts);
-    const reply = result?.response?.text() || "Sorry, I could not generate a response.";
+    let reply = "";
+    try {
+      reply = await callGeminiAPI("gemini-3.5-flash-lite", parts);
+    } catch (primaryErr) {
+      console.warn("Primary model failed, retrying with gemini-3.8-flash:", primaryErr.message);
+      reply = await callGeminiAPI("gemini-3.8-flash", parts);
+    }
 
-    return res.json({ reply });
+    return res.json({ reply: reply || "Sorry, I could not generate a response." });
   } catch (err) {
     console.error("ANII /api/chat error:", err);
     return res.status(500).json({
@@ -77,7 +101,7 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-// Express 4 & 5 compatible fallback (avoids Express 5 '*' wildcard crash)
+// Express 4 & 5 compatible fallback
 app.use((req, res) => {
   res.sendFile(path.join(publicDir, "index.html"), (err) => {
     if (err) {
