@@ -1,27 +1,25 @@
 {
-  "id": "/",
-  "name": "ANII AI",
+  "name": "ANII AI — Global Multilingual Assistant",
   "short_name": "ANII AI",
-  "description": "Speak or chat in 125+ languages with natural AI voices and custom themes",
+  "description": "Multilingual voice and chat AI assistant powered by Gemini.",
   "start_url": "/",
-  "display": "fullscreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#071324",
-  "theme_color": "#071324",
+  "theme_color": "#10B981",
   "icons": [
+    {
+      "src": "/icon_512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
-  ],
-  "lang": "en",
-  "scope": "/",
-  "dir": "ltr",
-  "orientation": "portrait",
-  "prefer_related_applications": false,
-  "categories": [
-    "productivity",
-    "utilities"
   ]
 }
