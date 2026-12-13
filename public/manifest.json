@@ -9,14 +9,17 @@
   "background_color": "#071324",
   "theme_color": "#10B981",
   "icons": [
-    
-      
-    
     {
       "src": "/icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
